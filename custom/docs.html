@@ -615,7 +615,7 @@
           <ol>
             <li>打开 <code>Cursor Settings → Models → API Keys</code>。</li>
             <li>填入你的 <strong>OpenAI API Key</strong>（<code>sk-...</code>），展开开启 <code>Override OpenAI Base URL</code> 并填写 <code>https://api.sunbringer.dev/v1</code>。</li>
-            <li>在模型列表中添加本站模型 ID（例如 <code>cn:deepseek-v4-pro</code>、<code>cn:balanced-model</code>），点击 Verify 启用。</li>
+            <li>在模型列表中添加本站模型 ID（例如 <code>deepseek-v4-pro</code>、<code>deepseek-v4.1-flash</code>、<code>balanced-model</code>），点击 Verify 启用。</li>
           </ol>
         </div>
 
@@ -640,7 +640,7 @@ export ANTHROPIC_AUTH_TOKEN="sk-你的个人令牌"</pre>
           <ol>
             <li>打开沉浸式翻译扩展设置 → 翻译服务 → 选择 <strong>OpenAI 兼容（自定义）</strong>。</li>
             <li>接口地址填写 <code>https://api.sunbringer.dev/v1/chat/completions</code>，填入 <code>sk-...</code> 令牌。</li>
-            <li>推荐将翻译模型设为 <code>cn:hy4flash-free</code> 或 <code>cn:fast-model</code>，延迟最低且性价比高。</li>
+            <li>推荐将翻译模型设为 <code>hunyuan-4-flash-free</code> 或 <code>fast-model</code>，延迟最低且性价比高。</li>
           </ol>
         </div>
 
@@ -655,7 +655,7 @@ client = OpenAI(
 )
 
 stream = client.chat.completions.create(
-    model="cn:balanced-model",
+    model="balanced-model",
     messages=[{"role": "user", "content": "用三句话介绍 Sunbringer API"}],
     stream=True,
 )
@@ -668,7 +668,7 @@ for chunk in stream:
             <pre id="code-curl">curl https://api.sunbringer.dev/v1/chat/completions \
   -H "Authorization: Bearer sk-你的个人令牌" \
   -H "Content-Type: application/json" \
-  -d '{"model":"cn:hy4flash-free","stream":true,"messages":[{"role":"user","content":"你好"}]}'</pre>
+  -d '{"model":"hunyuan-4-flash-free","stream":true,"messages":[{"role":"user","content":"你好"}]}'</pre>
           </div>
         </div>
       </section>
@@ -689,18 +689,18 @@ for chunk in stream:
           <tbody>
             <tr>
               <td><span class="pill">极速日常 / 翻译</span></td>
-              <td><code>cn:hy4flash-free</code> · <code>cn:fast-model</code> · <code>cn:glm-5.3-flash</code></td>
-              <td>首字快、消耗极低，适合网页翻译与高频问答</td>
+              <td><code>hunyuan-4-flash-free</code> · <code>deepseek-v4.1-flash</code> · <code>glm-5.3-flash</code></td>
+              <td>限时免费或极低官方定价，首字快，适合翻译与高频日常问答</td>
             </tr>
             <tr>
               <td><span class="pill">均衡全能</span></td>
-              <td><code>cn:balanced-model</code> · <code>cn:kimi-k3-1</code> · <code>cn:minimax-m4</code></td>
-              <td>兼顾响应速度与中文长文本理解、写作润色</td>
+              <td><code>balanced-model</code> · <code>minimax-m4</code> · <code>hunyuan-4</code></td>
+              <td>兼顾 1M 上下文、办公写作与自然中文表达</td>
             </tr>
             <tr>
               <td><span class="pill">深度推理 / 代码</span></td>
-              <td><code>cn:deepseek-v4-pro</code> · <code>cn:deep-model</code> · <code>cn:glm-5.4</code></td>
-              <td>复杂算法、调试排错与严谨逻辑推演首选</td>
+              <td><code>deepseek-v4-pro</code> · <code>glm-5.4</code> · <code>kimi-k3.1-pro</code> · <code>step-5</code></td>
+              <td>旗舰级推理与工程能力，支持按官方档位切换思考深度（<code>off/low/high/xhigh/max</code>）</td>
             </tr>
           </tbody>
         </table>
