@@ -941,124 +941,180 @@ html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="tooltip-content"] 
   color: #f0f6fa;
 }
 
-/* --- 7. 右下角极简换肤胶囊 + 纯享壁纸赏图按钮（native 模式下也保留切回） --- */
+/* --- 7. 右边缘极简贴边外观耳标（永不遮挡抽屉底部保存/关闭、表格分页或手机端按钮） --- */
 #zzz-skin-root {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 90;
+  right: 0;
+  top: 46%;
+  transform: translateY(-50%);
+  z-index: 42;
   display: flex;
   align-items: center;
-  gap: 8px;
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   font-size: 13px;
   line-height: 1.4;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.zzz-fab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid rgba(16, 36, 48, 0.16);
-  background: rgba(246, 250, 252, 0.78);
-  color: #10202a;
-  font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  box-shadow: 0 8px 24px -10px rgba(6, 16, 24, 0.34);
-  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, transform 0.16s ease, opacity 0.2s ease;
-}
-
-html.dark .zzz-fab {
-  border-color: rgba(206, 232, 242, 0.20);
-  background: rgba(11, 20, 28, 0.74);
-  color: #eef6fa;
-  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.72);
-}
-
-.zzz-fab:hover {
-  border-color: var(--zzz-accent, #0891b2);
-  transform: translateY(-1px);
+/* 任何抽屉 Sheet / 弹窗 Dialog 打开时（z-50），耳标自动隐身零干扰 */
+body:has([data-slot="sheet-content"], [data-slot="sheet-overlay"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"]) #zzz-skin-root {
+  opacity: 0;
+  pointer-events: none;
 }
 
 #zzz-skin-toggle {
-  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 44px;
+  padding: 0 0 0 2px;
+  border-radius: 11px 0 0 11px;
+  border: 1px solid rgba(16, 36, 48, 0.16);
+  border-right: 0;
+  background: rgba(246, 250, 252, 0.72);
+  color: #10202a;
+  opacity: 0.58;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: -4px 6px 20px -8px rgba(6, 16, 24, 0.30);
+  transition: width 0.18s ease, opacity 0.18s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 
-#zzz-pure-toggle {
-  width: 36px;
-  padding: 0;
+html.dark #zzz-skin-toggle {
+  border-color: rgba(206, 232, 242, 0.20);
+  background: rgba(11, 20, 28, 0.72);
+  color: #eef6fa;
+  box-shadow: -4px 8px 24px -8px rgba(0, 0, 0, 0.72);
 }
 
-#zzz-pure-toggle[aria-pressed="true"] {
-  border-color: var(--zzz-accent, #0891b2);
-  background: var(--zzz-accent, #0891b2);
-  color: var(--zzz-accent-fg, #ffffff);
-  box-shadow: 0 0 18px rgba(var(--zzz-accent-rgb, 8, 145, 178), 0.48);
-}
-
-html[data-zzz-skin="native"] #zzz-pure-toggle {
-  display: none;
-}
-
-html[data-zzz-pure="1"] #zzz-skin-toggle {
-  opacity: 0.42;
-}
-
-html[data-zzz-pure="1"] #zzz-skin-toggle:hover {
+#zzz-skin-toggle:hover,
+#zzz-skin-toggle:focus-visible,
+#zzz-skin-toggle[aria-expanded="true"] {
+  width: 34px;
   opacity: 1;
+  border-color: var(--zzz-accent, #0891b2);
+  color: var(--zzz-accent, #0891b2);
 }
 
-.zzz-fab:focus-visible,
+html[data-zzz-pure="1"] #zzz-skin-root {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#zzz-skin-toggle:focus-visible,
 #zzz-skin-panel button:focus-visible {
   outline: 2px solid var(--zzz-accent, #0891b2);
   outline-offset: 2px;
 }
 
 #zzz-skin-panel {
-  position: absolute;
-  right: 0;
-  bottom: 46px;
+  position: fixed;
+  right: 40px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 292px;
-  max-height: calc(100dvh - 88px);
+  max-height: calc(100dvh - 36px);
   overflow-y: auto;
   padding: 14px;
   border-radius: 14px;
   border: 1px solid rgba(16, 36, 48, 0.14);
-  background: rgba(248, 251, 253, 0.94);
+  background: rgba(248, 251, 253, 0.95);
   color: #10202a;
   -webkit-backdrop-filter: blur(22px) saturate(145%);
   backdrop-filter: blur(22px) saturate(145%);
-  box-shadow: 0 20px 50px -16px rgba(6, 18, 28, 0.38);
-  transform-origin: bottom right;
+  box-shadow: 0 20px 50px -16px rgba(6, 18, 28, 0.40);
+  transform-origin: right center;
   animation: zzzPanelIn 0.18s cubic-bezier(0.21, 0.9, 0.32, 1) both;
 }
 
 @keyframes zzzPanelIn {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.96);
+    transform: translateY(-50%) translateX(8px) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(-50%) translateX(0) scale(1);
   }
 }
 
 html.dark #zzz-skin-panel {
   border-color: rgba(206, 232, 242, 0.18);
-  background: rgba(11, 20, 28, 0.94);
+  background: rgba(11, 20, 28, 0.95);
   color: #edf5f9;
-  box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.82);
+  box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.84);
 }
 
 #zzz-skin-panel[hidden] {
   display: none;
+}
+
+.zzz-pure-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(16, 36, 48, 0.12);
+  background: rgba(16, 36, 48, 0.05);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+html.dark .zzz-pure-btn {
+  border-color: rgba(206, 232, 242, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.zzz-pure-btn:hover {
+  border-color: var(--zzz-accent, #0891b2);
+  color: var(--zzz-accent, #0891b2);
+}
+
+html[data-zzz-skin="native"] .zzz-pure-btn {
+  display: none;
+}
+
+/* 纯享壁纸模式底部极轻恢复胶囊（平时隐藏） */
+#zzz-pure-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 44;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(206, 232, 242, 0.24);
+  background: rgba(11, 20, 28, 0.66);
+  color: #eef6fa;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.15s ease, opacity 0.18s ease;
+}
+
+#zzz-pure-pill:hover {
+  border-color: var(--zzz-accent, #5ec8e5);
+}
+
+html[data-zzz-pure="1"] #zzz-pure-pill {
+  display: inline-flex;
 }
 
 .zzz-panel-head {
@@ -1206,22 +1262,17 @@ html.dark .zzz-seg {
 }
 
 @media (max-width: 640px) {
-  #zzz-skin-root {
-    right: 12px;
-    bottom: 12px;
-    gap: 6px;
-  }
   #zzz-skin-toggle {
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    justify-content: center;
+    width: 24px;
+    height: 40px;
   }
-  #zzz-skin-toggle span {
-    display: none;
+  #zzz-skin-toggle:hover,
+  #zzz-skin-toggle[aria-expanded="true"] {
+    width: 30px;
   }
   #zzz-skin-panel {
-    width: min(292px, calc(100vw - 24px));
+    right: 34px;
+    width: min(286px, calc(100vw - 46px));
   }
 }
 
@@ -1230,7 +1281,8 @@ html.dark .zzz-seg {
   html[data-zzz-skin]:not([data-zzz-skin="native"]) body::after,
   html[data-zzz-skin]:not([data-zzz-skin="native"]) #root,
   html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="card"],
-  .zzz-fab,
+  #zzz-skin-root,
+  #zzz-skin-toggle,
   #zzz-skin-panel,
   .zzz-skin-item,
   .zzz-seg button {

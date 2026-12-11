@@ -7,7 +7,7 @@
 - **零镜像改动 & 首帧防闪烁**：通过 Nginx 仅在 `location /` 的 `text/html` 响应中注入同步内联脚本，首绘前写入 `data-zzz-skin` / `data-zzz-scrim` / `data-zzz-blur`，避免刷新先闪白或默认蓝色；推理接口 `/(v1|v1beta|...)/` 完全绕过 `sub_filter`，保持零缓冲与 `no-store`。
 - **6 套挽昼原生 4K（`3840×2160`）官方壁纸 + 悬停预加载 + 纯享壁纸模式 + `native` 一键兜底**：
   - 默认皮肤 **`sunbringer-dusk`（暮色百叶）** 延续 [zzz-sunbringer-nezha-theme](https://github.com/yifulin114514143/zzz-sunbringer-nezha-theme) 的 `165deg` 斜向磨砂玻璃光泽、悬浮主题色边光与冰青高光（`#5ec8e5` / 浅色 `#0891b2`）。
-  - 右下角折叠「外观」胶囊支持实时切换 6 套挽昼 4K 皮肤 / `native` 原生样式，以及**遮罩（通透 / 标准 / 专注）**、**磨砂（轻盈 / 标准 / 柔和）**三档调节；缩略图按需懒加载，悬停缩略图即静默预加载对应 4K `.webp` 实现无闪烁秒切；旁置小眼睛「纯享壁纸」按钮一键隐匿前景 UI 全屏赏图（按 `Esc` 恢复）。
+  - 右边缘极简贴边「外观」小耳标（`z-index: 42`，打开任意抽屉/弹窗自动隐身零遮挡）支持实时切换 6 套挽昼 4K 皮肤 / `native` 原生样式，以及**遮罩（通透 / 标准 / 专注）**、**磨砂（轻盈 / 标准 / 柔和）**三档调节；缩略图按需懒加载，悬停即静默预加载对应 4K `.webp` 实现无闪烁秒切；面板底栏内置「纯享壁纸」一键隐匿前景 UI 全屏赏图（按 `Esc` 或点底部胶囊恢复）。
   - 保留 `html[data-zzz-skin="..."]` 扩展架构，方便后续继续追加其他角色。
 - **三页一体定制化（`home.html` / `about.html` / `docs.html`）**：
   - `custom/home.html`（独立满屏首页）与 `custom/about.html`（关于中转站）嵌入 New API 沙箱 `iframe` 时透明复用父层 4K 壁纸并经 `postMessage` 实时同步皮肤、亮暗 `color-scheme`、纯享模式、`/api/status` 与剪贴板复制；`sunbringer-starlight` / `sunbringer-amber` 下首页桌面端自动左对齐给右侧人物留白。

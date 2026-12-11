@@ -227,6 +227,13 @@
     if (route === "pricing") {
       annotatePricingNoise();
     }
+
+    // 检测到弹窗或右侧抽屉打开时自动收起外观面板，彻底避免遮挡
+    if (panelEl && !panelEl.hidden) {
+      if (document.querySelector('[data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="drawer-content"]')) {
+        setOpen(false);
+      }
+    }
   }
 
   function setPureMode(next) {
@@ -237,10 +244,6 @@
       setOpen(false);
     } else if (docEl.dataset.zzzPure) {
       delete docEl.dataset.zzzPure;
-    }
-    if (pureBtnEl) {
-      pureBtnEl.setAttribute("aria-pressed", active ? "true" : "false");
-      pureBtnEl.setAttribute("title", active ? "恢复界面（Esc）" : "纯享壁纸（隐藏界面）");
     }
     syncCustomIframes();
   }
@@ -287,10 +290,9 @@
     }
   }
 
-  // 构建右下角折叠式换肤胶囊 + 纯享壁纸按钮
+  // 构建右边缘极简贴边耳标与纯享恢复提示条
   var panelEl = null;
   var toggleEl = null;
-  var pureBtnEl = null;
 
   function refreshPanelButtons() {
     if (!panelEl) return;
@@ -396,40 +398,48 @@
     panel.appendChild(makeSegRow("遮罩", SCRIMS, "setScrim", "scrim"));
     panel.appendChild(makeSegRow("磨砂", BLURS, "setBlur", "blur"));
 
-    // 纯享壁纸按钮（隐藏前景 UI 欣赏 4K 壁纸）
+    // 纯享壁纸模式收进外观面板底栏，平时零占位
     var pureBtn = document.createElement("button");
     pureBtn.id = "zzz-pure-toggle";
-    pureBtn.className = "zzz-fab";
+    pureBtn.className = "zzz-pure-btn";
     pureBtn.type = "button";
-    pureBtn.setAttribute("aria-pressed", "false");
-    pureBtn.setAttribute("aria-label", "纯享壁纸模式");
-    pureBtn.setAttribute("title", "纯享壁纸（隐藏界面）");
     pureBtn.innerHTML =
-      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>' +
-      '<circle cx="12" cy="12" r="3"/></svg>';
+      '<circle cx="12" cy="12" r="3"/></svg>' +
+      "<span>纯享壁纸 · 隐藏界面</span>";
     pureBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
-      setPureMode(!pureMode);
+      setPureMode(true);
     });
+    panel.appendChild(pureBtn);
 
     var toggle = document.createElement("button");
     toggle.id = "zzz-skin-toggle";
-    toggle.className = "zzz-fab";
     toggle.type = "button";
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-controls", "zzz-skin-panel");
-    toggle.setAttribute("aria-label", "打开外观切换面板");
+    toggle.setAttribute("aria-label", "打开挽昼外观面板");
+    toggle.setAttribute("title", "挽昼外观设置");
     toggle.innerHTML =
       '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 2.5 2.5 0 0 0 2.5-2.5c0-.66-.25-1.26-.66-1.72-.4-.44-.62-1.02-.62-1.63A2.15 2.15 0 0 1 15.37 13H17a4 4 0 0 0 4-4"/>' +
-      '<circle cx="7.5" cy="10.5" r="0.9" fill="currentColor"/><circle cx="11.5" cy="7.5" r="0.9" fill="currentColor"/><circle cx="16" cy="8.5" r="0.9" fill="currentColor"/></svg>' +
-      "<span>外观</span>";
+      '<circle cx="7.5" cy="10.5" r="0.9" fill="currentColor"/><circle cx="11.5" cy="7.5" r="0.9" fill="currentColor"/><circle cx="16" cy="8.5" r="0.9" fill="currentColor"/></svg>';
 
     toggle.addEventListener("click", function (ev) {
       ev.stopPropagation();
       if (pureMode) setPureMode(false);
       setOpen(panel.hidden);
+    });
+
+    // 纯享模式底部极轻恢复胶囊
+    var purePill = document.createElement("button");
+    purePill.id = "zzz-pure-pill";
+    purePill.type = "button";
+    purePill.innerHTML = '<span>点击恢复界面</span><span style="opacity:.65">Esc</span>';
+    purePill.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      setPureMode(false);
     });
 
     document.addEventListener("click", function (ev) {
@@ -452,12 +462,11 @@
     });
 
     root.appendChild(panel);
-    root.appendChild(pureBtn);
     root.appendChild(toggle);
     document.body.appendChild(root);
+    document.body.appendChild(purePill);
     panelEl = panel;
     toggleEl = toggle;
-    pureBtnEl = pureBtn;
     refreshPanelButtons();
   }
 
