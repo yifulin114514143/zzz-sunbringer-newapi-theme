@@ -1,0 +1,75 @@
+# 脱敏示例：New API v1.x 零侵入外挂挽昼主题 Nginx 片段
+# 要求：Nginx 已编译 --with-http_sub_module（Ubuntu nginx-light/full 默认自带）
+# 使用前请替换 YOUR_DOMAIN、/opt/new-api/custom/ 与 upstream 地址，并确保安全头片段存在。
+
+server {
+    listen 127.0.0.1:18082;
+    server_name YOUR_DOMAIN;
+    server_tokens off;
+
+    client_max_body_size 16m;
+    include /etc/nginx/snippets/api-sec-headers.conf;
+
+    # 1. 壁纸与预览图强缓存（30 天）
+    location ^~ /custom/bg/ {
+        alias /opt/new-api/custom/bg/;
+        include /etc/nginx/snippets/api-sec-headers.conf;
+        add_header Cache-Control "public, max-age=2592000" always;
+        try_files $uri =404;
+    }
+
+    # 2. 主题 CSS / JS / 独立首页（1 小时缓存，升级时递增 sub_filter 的 ?v=...）
+    location ^~ /custom/ {
+        alias /opt/new-api/custom/;
+        include /etc/nginx/snippets/api-sec-headers.conf;
+        add_header Cache-Control "public, max-age=3600" always;
+        try_files $uri =404;
+    }
+
+    # 3. 修复 New API v1.x 带 hash 静态资源路径缓存（/static/ 与兼容 /assets/）
+    location ~ ^/(static|assets)/ {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        include /etc/nginx/snippets/api-sec-headers.conf;
+        add_header Cache-Control "public, max-age=604800, immutable" always;
+    }
+
+    # 4. 推理 API 严禁启用 sub_filter，保持零缓冲 / 关 gzip / no-store
+    location ~ ^/(v1|v1beta|pg|kling|mj|suno|hf)/ {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_cache off;
+        gzip off;
+        proxy_read_timeout 600s;
+        include /etc/nginx/snippets/api-sec-headers.conf;
+        add_header X-Accel-Buffering "no" always;
+        add_header Cache-Control "no-store" always;
+    }
+
+    # 5. 仅对 HTML 页面启用 sub_filter 注入防闪烁脚本与外挂主题
+    location / {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $http_connection;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        # 仅在回环回源段关闭压缩以便 sub_filter 匹配；面向用户端仍由边缘 CDN/Brotli 压缩
+        proxy_set_header Accept-Encoding "";
+        sub_filter_types text/html;
+        sub_filter_once on;
+        sub_filter '</head>' '<script>(function(){var e=document.documentElement,v=["sunbringer-dusk","sunbringer-starlight","sunbringer-spear","sunbringer-matrix","sunbringer-amber","sunbringer-azure","native"],s="sunbringer-dusk",c="balanced",b="medium";try{var a=localStorage.getItem("sunbringer:zzz:skin");if(a&&v.indexOf(a)!==-1)s=a;var d=localStorage.getItem("sunbringer:zzz:scrim");if(d==="light"||d==="balanced"||d==="focus")c=d;var f=localStorage.getItem("sunbringer:zzz:blur");if(f==="soft"||f==="medium"||f==="strong")b=f;}catch(x){}e.dataset.zzzSkin=s;e.dataset.zzzScrim=c;e.dataset.zzzBlur=b;if(location.pathname==="/"||location.pathname==="/index.html")e.dataset.zzzHome="1";})();</script><link rel="stylesheet" href="/custom/zzz-skin.css?v=20261211a"><script defer src="/custom/zzz-switcher.js?v=20261211a"></script></head>';
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 300s;
+        include /etc/nginx/snippets/api-sec-headers.conf;
+    }
+}

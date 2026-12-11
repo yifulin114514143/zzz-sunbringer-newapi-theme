@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="zh-CN" data-zzz-skin="sunbringer-dusk" data-zzz-scrim="balanced" data-zzz-blur="medium">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sunbringer API</title>
+  <script>
+    (function () {
+      var el = document.documentElement;
+      var embedded = false;
+      try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+      el.dataset.embedded = embedded ? "1" : "0";
+      var mode = "dark";
+      if (!embedded) {
+        try {
+          var savedMode = localStorage.getItem("newapi:theme:v1:mode");
+          if (savedMode === "light" || savedMode === "dark") {
+            mode = savedMode;
+          } else if (window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            mode = "light";
+          }
+          var savedSkin = localStorage.getItem("sunbringer:zzz:skin");
+          if (savedSkin) el.dataset.zzzSkin = savedSkin;
+          var savedScrim = localStorage.getItem("sunbringer:zzz:scrim");
+          if (savedScrim) el.dataset.zzzScrim = savedScrim;
+          var savedBlur = localStorage.getItem("sunbringer:zzz:blur");
+          if (savedBlur) el.dataset.zzzBlur = savedBlur;
+        } catch (e) {}
+      } else if (window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        mode = "light";
+      }
+      el.classList.toggle("dark", mode === "dark");
+      el.style.colorScheme = mode;
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg-image: url("/custom/bg/sunbringer-dusk.webp");
+      --bg-pos: 50% 28%;
+      --base-rgb: 12, 22, 29;
+      --panel-rgb-d: 13, 24, 33;
+      --panel-rgb-l: 247, 251, 253;
+      --line-rgb-d: 198, 230, 240;
+      --line-rgb-l: 16, 36, 48;
+      --accent: #0891b2;
+      --accent-fg: #f8fdff;
+      --accent-rgb: 8, 145, 178;
+      --fg: #0e1e28;
+      --fg-muted: #2e4857;
+      --panel-bg: rgba(var(--panel-rgb-l), 0.78);
+      --panel-border: rgba(var(--line-rgb-l), 0.14);
+      --code-bg: rgba(var(--line-rgb-l), 0.065);
+      --blur: 14px;
+      --scrim-boost: 0;
+      --hero-shadow: 0 1px 18px rgba(244, 249, 252, 0.85);
+    }
+
+    html.dark {
+      --accent: #5ec8e5;
+      --accent-fg: #06151d;
+      --accent-rgb: 94, 200, 229;
+      --fg: #f2f8fb;
+      --fg-muted: #c2d7e2;
+      --panel-bg: rgba(var(--panel-rgb-d), 0.72);
+      --panel-border: rgba(var(--line-rgb-d), 0.17);
+      --code-bg: rgba(4, 10, 15, 0.46);
+      --hero-shadow: 0 4px 28px rgba(4, 10, 16, 0.78);
+    }
+
+    /* 配色随皮肤同步 */
+    html[data-zzz-skin="sunbringer-starlight"] {
+      --bg-image: url("/custom/bg/sunbringer-starlight.webp");
+      --bg-pos: 66% 28%;
+      --base-rgb: 14, 21, 34;
+      --panel-rgb-d: 16, 25, 41;
+      --accent: #2563eb;
+      --accent-rgb: 37, 99, 235;
+    }
+    html.dark[data-zzz-skin="sunbringer-starlight"] {
+      --accent: #ecc865;
+      --accent-fg: #181205;
+      --accent-rgb: 236, 200, 101;
+    }
+
+    html[data-zzz-skin="sunbringer-spear"] {
+      --bg-image: url("/custom/bg/sunbringer-spear.webp");
+      --bg-pos: 58% 52%;
+      --base-rgb: 16, 24, 36;
+      --panel-rgb-d: 18, 28, 43;
+      --accent: #2b5b94;
+      --accent-rgb: 43, 91, 148;
+    }
+    html.dark[data-zzz-skin="sunbringer-spear"] {
+      --accent: #82b8ea;
+      --accent-fg: #08131f;
+      --accent-rgb: 130, 184, 234;
+    }
+
+    html[data-zzz-skin="sunbringer-matrix"] {
+      --bg-image: url("/custom/bg/sunbringer-matrix.webp");
+      --bg-pos: 50% 54%;
+      --base-rgb: 11, 14, 32;
+      --panel-rgb-d: 14, 18, 40;
+      --accent: #3b5bdb;
+      --accent-rgb: 59, 91, 219;
+    }
+    html.dark[data-zzz-skin="sunbringer-matrix"] {
+      --accent: #63acff;
+      --accent-fg: #061024;
+      --accent-rgb: 99, 172, 255;
+    }
+
+    html[data-zzz-skin="sunbringer-amber"] {
+      --bg-image: url("/custom/bg/sunbringer-amber.webp");
+      --bg-pos: 64% 26%;
+      --base-rgb: 28, 22, 17;
+      --panel-rgb-d: 34, 26, 20;
+      --panel-rgb-l: 253, 249, 244;
+      --line-rgb-d: 245, 224, 198;
+      --accent: #b45f1a;
+      --accent-rgb: 180, 95, 26;
+    }
+    html.dark[data-zzz-skin="sunbringer-amber"] {
+      --accent: #f0b066;
+      --accent-fg: #1d1206;
+      --accent-rgb: 240, 176, 102;
+    }
+
+    html[data-zzz-skin="sunbringer-azure"] {
+      --bg-image: url("/custom/bg/sunbringer-azure.webp");
+      --bg-pos: 50% 28%;
+      --base-rgb: 9, 14, 22;
+      --panel-rgb-d: 12, 19, 30;
+      --accent: #0284c7;
+      --accent-rgb: 2, 132, 199;
+    }
+    html.dark[data-zzz-skin="sunbringer-azure"] {
+      --accent: #38d3f7;
+      --accent-fg: #04131c;
+      --accent-rgb: 56, 211, 247;
+    }
+
+    html[data-zzz-skin="native"] {
+      --accent: #0e72bc;
+      --accent-fg: #ffffff;
+      --accent-rgb: 14, 114, 188;
+      --panel-bg: #ffffff;
+      --panel-border: rgba(15, 23, 42, 0.12);
+      --code-bg: #f3f5f8;
+      --hero-shadow: none;
+    }
+    html.dark[data-zzz-skin="native"] {
+      --accent: #3ea4ec;
+      --accent-fg: #07131e;
+      --accent-rgb: 62, 164, 236;
+      --panel-bg: #24262b;
+      --panel-border: rgba(255, 255, 255, 0.11);
+      --code-bg: #17191d;
+    }
+
+    html[data-zzz-blur="soft"] { --blur: 8px; --panel-bg: rgba(var(--panel-rgb-l), 0.68); }
+    html.dark[data-zzz-blur="soft"] { --panel-bg: rgba(var(--panel-rgb-d), 0.60); }
+    html[data-zzz-blur="strong"] { --blur: 22px; --panel-bg: rgba(var(--panel-rgb-l), 0.88); }
+    html.dark[data-zzz-blur="strong"] { --panel-bg: rgba(var(--panel-rgb-d), 0.85); }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--fg);
+      background: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-zzz-skin="native"] body {
+      background: radial-gradient(circle at 20% 20%, rgba(14, 114, 188, 0.08), transparent 55%), #f7f8fa;
+    }
+    html.dark[data-zzz-skin="native"] body {
+      background: radial-gradient(circle at 20% 20%, rgba(62, 164, 236, 0.10), transparent 55%), #181a1f;
+    }
+
+    /* 独立直接打开 home.html 时自行绘制 4K 壁纸；嵌入 iframe 时透明复用父层壁纸免重复解码 */
+    html[data-embedded="0"]:not([data-zzz-skin="native"]) body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: var(--bg-image) var(--bg-pos) / cover no-repeat;
+      transform: scale(1.015);
+    }
+    html[data-embedded="0"]:not([data-zzz-skin="native"]) body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(238, 242, 244, 0.68) 0%, rgba(238, 242, 244, 0.24) 30%, rgba(238, 242, 244, 0.80) 100%);
+    }
+    html.dark[data-embedded="0"]:not([data-zzz-skin="native"]) body::after {
+      background: linear-gradient(180deg, rgba(var(--base-rgb), 0.66) 0%, rgba(var(--base-rgb), 0.20) 28%, rgba(var(--base-rgb), 0.84) 100%);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: clamp(4.75rem, 9vh, 6rem) clamp(1.25rem, 4vw, 3.5rem) max(4.25rem, 7vh);
+    }
+
+    .layout {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+      gap: clamp(1.75rem, 4vw, 3.5rem);
+      align-items: end;
+      animation: stageIn 0.28s ease-out both;
+    }
+
+    /* 星芒静坐 / 琥珀余晖：主角位于画面右侧，自动收拢为左列编辑栈让右半屏完整留白 */
+    @media (min-width: 960px) {
+      html[data-zzz-skin="sunbringer-starlight"] .stage,
+      html[data-zzz-skin="sunbringer-amber"] .stage {
+        align-items: center;
+      }
+      html[data-zzz-skin="sunbringer-starlight"] .layout,
+      html[data-zzz-skin="sunbringer-amber"] .layout {
+        grid-template-columns: minmax(340px, 456px);
+        justify-content: start;
+        gap: 1.5rem;
+      }
+    }
+
+    @keyframes stageIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 左侧主视觉文案区：不套重盒，直接贴合电影底部遮罩 */
+    .hero {
+      max-width: 540px;
+      text-shadow: var(--hero-shadow);
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--fg);
+      background: rgba(var(--panel-rgb-l), 0.62);
+      border: 1px solid var(--panel-border);
+      text-shadow: none;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+
+    html.dark .status-line {
+      background: rgba(var(--panel-rgb-d), 0.60);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #94a3b8;
+    }
+    .dot.ok {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.24);
+    }
+    .dot.err {
+      background: #ef4444;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.08;
+    }
+
+    .lead {
+      margin: 14px 0 0;
+      font-size: clamp(0.95rem, 1.3vw, 1.05rem);
+      line-height: 1.65;
+      color: var(--fg-muted);
+      max-width: 44ch;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+      text-shadow: none;
+    }
+
+    /* 唯一标志性绝区零元素：微斜切主按钮 */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 24px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    html[data-zzz-skin="native"] .btn-primary {
+      clip-path: none;
+      border-radius: 9px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel-bg);
+      color: var(--fg);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .text-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      margin-left: 4px;
+    }
+    .text-links a {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--fg);
+      opacity: 0.84;
+      text-decoration: none;
+      text-underline-offset: 4px;
+    }
+    .text-links a:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+
+    /* HUD 磨砂接入面板（四角极细 L 型角标） */
+    .hud-card {
+      position: relative;
+      padding: 20px 20px 16px;
+      border-radius: 10px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+      backdrop-filter: blur(var(--blur)) saturate(140%);
+      box-shadow: 0 18px 44px -18px rgba(4, 10, 18, 0.56);
+    }
+
+    html:not([data-zzz-skin="native"]) .hud-card::before,
+    html:not([data-zzz-skin="native"]) .hud-card::after {
+      content: "";
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+      border-color: var(--accent);
+      opacity: 0.85;
+    }
+    html:not([data-zzz-skin="native"]) .hud-card::before {
+      top: -1px;
+      left: -1px;
+      border-top: 1.5px solid var(--accent);
+      border-left: 1.5px solid var(--accent);
+      border-top-left-radius: 4px;
+    }
+    html:not([data-zzz-skin="native"]) .hud-card::after {
+      right: -1px;
+      bottom: -1px;
+      border-right: 1.5px solid var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      border-bottom-right-radius: 4px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-note {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--fg-muted);
+    }
+
+    .endpoint-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .endpoint-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 8px 7px 11px;
+      border-radius: 7px;
+      background: var(--code-bg);
+      border: 1px solid var(--panel-border);
+    }
+
+    .endpoint-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12.2px;
+      color: var(--fg);
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--panel-border);
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .copy-btn.done {
+      border-color: #22c55e;
+      color: #22c55e;
+    }
+
+    .steps {
+      margin: 14px 0 12px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+    .steps li {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(var(--accent-rgb), 0.18);
+      color: var(--accent);
+    }
+    .steps strong {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 7px;
+      background: var(--code-bg);
+    }
+    .tab-btn {
+      flex: 1;
+      border: 0;
+      border-radius: 5px;
+      padding: 5px 6px;
+      font-size: 12px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--fg-muted);
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--panel-bg);
+      color: var(--fg);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+    }
+
+    .tab-panel {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 7px;
+      background: var(--code-bg);
+      border: 1px solid var(--panel-border);
+      font-size: 12.2px;
+      line-height: 1.58;
+      color: var(--fg-muted);
+    }
+    .tab-panel[hidden] { display: none; }
+    .tab-panel code, .tab-panel pre {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11.6px;
+      color: var(--fg);
+    }
+    .tab-panel pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .tab-panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+    }
+
+    .tips {
+      margin: 12px 0 0;
+      padding: 10px 0 0;
+      border-top: 1px solid var(--panel-border);
+      display: grid;
+      gap: 5px;
+      font-size: 11.8px;
+      line-height: 1.5;
+      color: var(--fg-muted);
+    }
+    .tips p {
+      margin: 0;
+      padding-left: 11px;
+      position: relative;
+    }
+    .tips p::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 4px;
+      height: 4px;
+      border-radius: 1px;
+      background: var(--accent);
+    }
+    .tips strong {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 959px) {
+      .stage {
+        align-items: flex-start;
+        padding-top: clamp(5.25rem, 15vh, 8.5rem);
+        padding-bottom: 4.5rem;
+      }
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 520px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .layout { animation: none; }
+      .btn-primary, .btn-secondary, .copy-btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="layout">
+      <section class="hero" aria-label="站点概览">
+        <div class="status-line">
+          <span class="dot" id="status-dot" aria-hidden="true"></span>
+          <span id="status-text">正在检测服务状态</span>
+        </div>
+        <h1 id="site-title">Sunbringer API</h1>
+        <p class="lead">面向同学的轻量大模型聚合接口，统一兼容 OpenAI、Claude 与 Gemini 协议，仅记录 Token 用量与耗时，不留存对话正文。</p>
+        <div class="actions">
+          <a class="btn-primary" id="cta-primary" data-nav="/keys/" href="https://api.sunbringer.dev/keys/" target="_top">管理令牌</a>
+          <a class="btn-secondary" id="cta-secondary" data-nav="/sign-in" href="https://api.sunbringer.dev/sign-in" target="_top">登录账号</a>
+          <span class="text-links">
+            <a data-nav="/playground/" href="https://api.sunbringer.dev/playground/" target="_top">在线体验</a>
+            <a data-nav="/models/" href="https://api.sunbringer.dev/models/" target="_top">模型目录</a>
+          </span>
+        </div>
+      </section>
+
+      <aside class="hud-card" aria-label="快速接入指南">
+        <div class="card-title">
+          <span>快速接入</span>
+          <span class="card-note">仅限受邀内部使用</span>
+        </div>
+
+        <div class="endpoint-list">
+          <div class="endpoint-row">
+            <span class="endpoint-text" id="ep-base">https://api.sunbringer.dev</span>
+            <button class="copy-btn" type="button" data-copy-id="base">复制</button>
+          </div>
+          <div class="endpoint-row">
+            <span class="endpoint-text" id="ep-v1">https://api.sunbringer.dev/v1</span>
+            <button class="copy-btn" type="button" data-copy-id="v1">复制</button>
+          </div>
+        </div>
+
+        <ol class="steps">
+          <li><span class="step-num">1</span><span>使用分配账号登录，在<strong>钱包</strong>凭兑换码领取额度</span></li>
+          <li><span class="step-num">2</span><span>前往<strong>令牌</strong>新建个人 API Key（<code>sk-...</code>）</span></li>
+          <li><span class="step-num">3</span><span>按下方客户端填入接口地址与令牌即可对话</span></li>
+        </ol>
+
+        <div class="tabs" role="tablist" aria-label="客户端配置示例">
+          <button class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-cherry" data-tab="cherry">Cherry Studio</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-chatbox" data-tab="chatbox">ChatBox</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-cc" data-tab="cc">Claude Code</button>
+        </div>
+
+        <div class="tab-panel" id="panel-cherry" role="tabpanel">
+          服务商选 <code>OpenAI 兼容</code>，API 地址填上方<strong>首行域名</strong>（自动补 <code>/v1</code>），粘贴令牌后点击获取模型。
+        </div>
+        <div class="tab-panel" id="panel-chatbox" role="tabpanel" hidden>
+          添加自定义提供方（OpenAI API 兼容），API 域名填上方 <strong><code>/v1</code> 完整路径</strong>，手动拉取所需文本模型。
+        </div>
+        <div class="tab-panel" id="panel-cc" role="tabpanel" hidden>
+          <div class="tab-panel-bar">
+            <span>终端环境变量示例</span>
+            <button class="copy-btn" type="button" data-copy-id="cc">复制</button>
+          </div>
+          <pre id="cc-snippet">export ANTHROPIC_BASE_URL="https://api.sunbringer.dev"
+export ANTHROPIC_AUTH_TOKEN="你的令牌"</pre>
+        </div>
+
+        <div class="tips">
+          <p>客户端请务必开启<strong>流式输出（Stream）</strong>，首字更快且避免长思考触发 100 秒超时。</p>
+          <p>上传截图请先压缩，切换新话题及时<strong>新建对话</strong>，节约共享流量与号池积分。</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var el = document.documentElement;
+      var embedded = el.dataset.embedded === "1";
+      var siteOrigin = (!embedded && window.location.origin && window.location.origin !== "null")
+        ? window.location.origin
+        : "https://api.sunbringer.dev";
+      var gotParentState = false;
+
+      function updateOriginRefs(origin) {
+        if (!origin || !/^https?:\/\//.test(origin)) return;
+        siteOrigin = origin.replace(/\/$/, "");
+        document.getElementById("ep-base").textContent = siteOrigin;
+        document.getElementById("ep-v1").textContent = siteOrigin + "/v1";
+        document.getElementById("cc-snippet").textContent =
+          'export ANTHROPIC_BASE_URL="' + siteOrigin + '"\nexport ANTHROPIC_AUTH_TOKEN="你的令牌"';
+        document.querySelectorAll("a[data-nav]").forEach(function (a) {
+          a.href = siteOrigin + a.dataset.nav;
+        });
+      }
+
+      function renderStatus(st) {
+        var dot = document.getElementById("status-dot");
+        var txt = document.getElementById("status-text");
+        var title = document.getElementById("site-title");
+        if (!st) return;
+        if (st.systemName) title.textContent = st.systemName;
+        if (st.online) {
+          dot.className = "dot ok";
+          txt.textContent = st.version ? ("网关在线  " + st.version) : "网关在线";
+        } else {
+          dot.className = "dot err";
+          txt.textContent = "状态暂不可达";
+        }
+      }
+
+      function renderAuth(isAuth) {
+        var primary = document.getElementById("cta-primary");
+        var secondary = document.getElementById("cta-secondary");
+        if (isAuth) {
+          primary.textContent = "管理令牌";
+          primary.dataset.nav = "/keys/";
+          primary.href = siteOrigin + "/keys/";
+          secondary.textContent = "进入控制台";
+          secondary.dataset.nav = "/dashboard/";
+          secondary.href = siteOrigin + "/dashboard/";
+        } else {
+          primary.textContent = "登录账号";
+          primary.dataset.nav = "/sign-in";
+          primary.href = siteOrigin + "/sign-in";
+          secondary.textContent = "管理令牌";
+          secondary.dataset.nav = "/keys/";
+          secondary.href = siteOrigin + "/keys/";
+        }
+      }
+
+      function setMode(mode) {
+        if (mode !== "dark" && mode !== "light") return;
+        el.classList.toggle("dark", mode === "dark");
+        el.style.colorScheme = mode;
+      }
+
+      function markCopied(id, ok) {
+        var btn = document.querySelector('[data-copy-id="' + id + '"]');
+        if (!btn) return;
+        btn.textContent = ok ? "已复制" : "请手动复制";
+        btn.classList.toggle("done", !!ok);
+        clearTimeout(btn._timer);
+        btn._timer = setTimeout(function () {
+          btn.textContent = "复制";
+          btn.classList.remove("done");
+        }, 1600);
+      }
+
+      function getCopyPayload(id) {
+        if (id === "base") return siteOrigin;
+        if (id === "v1") return siteOrigin + "/v1";
+        if (id === "cc") return document.getElementById("cc-snippet").textContent;
+        return "";
+      }
+
+      document.querySelectorAll("[data-copy-id]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.dataset.copyId;
+          var text = getCopyPayload(id);
+          if (!text) return;
+          if (embedded) {
+            // iframe 为无 allow-same-origin 沙箱，交由顶层真实 https 源写入剪贴板
+            window.parent.postMessage({ type: "sunbringer:copy", id: id, text: text }, "*");
+            return;
+          }
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(function () { markCopied(id, true); }, function () { markCopied(id, false); });
+          } else {
+            markCopied(id, false);
+          }
+        });
+      });
+
+      document.querySelectorAll("a[data-nav]").forEach(function (a) {
+        a.addEventListener("click", function (ev) {
+          if (!embedded || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+          var path = a.dataset.nav;
+          if (path) {
+            try { window.parent.postMessage({ type: "sunbringer:nav", path: path }, "*"); } catch (e) {}
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-tab]").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var key = tab.dataset.tab;
+          document.querySelectorAll("[data-tab]").forEach(function (t) {
+            t.setAttribute("aria-selected", t.dataset.tab === key ? "true" : "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach(function (p) {
+            p.hidden = p.id !== ("panel-" + key);
+          });
+        });
+      });
+
+      window.addEventListener("message", function (ev) {
+        var msg = ev.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.themeMode === "dark" || msg.themeMode === "light") {
+          setMode(msg.themeMode);
+        }
+        if (msg.type === "sunbringer:state") {
+          gotParentState = true;
+          if (msg.skin) el.dataset.zzzSkin = msg.skin;
+          if (msg.scrim) el.dataset.zzzScrim = msg.scrim;
+          if (msg.blur) el.dataset.zzzBlur = msg.blur;
+          if (msg.mode) setMode(msg.mode);
+          if (msg.origin) updateOriginRefs(msg.origin);
+          if (msg.status) renderStatus(msg.status);
+          if (typeof msg.isAuth === "boolean") renderAuth(msg.isAuth);
+        } else if (msg.type === "sunbringer:copied") {
+          markCopied(msg.id, msg.ok);
+        }
+      });
+
+      updateOriginRefs(siteOrigin);
+
+      if (embedded) {
+        var ping = function () {
+          if (gotParentState) return;
+          try { window.parent.postMessage({ type: "sunbringer:ready" }, "*"); } catch (e) {}
+        };
+        ping();
+        setTimeout(ping, 180);
+        setTimeout(ping, 600);
+      } else {
+        fetch("/api/status")
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            renderStatus(j && j.success && j.data
+              ? { online: true, version: j.data.version || "", systemName: j.data.system_name || "Sunbringer API" }
+              : { online: false });
+          })
+          .catch(function () { renderStatus({ online: false }); });
+      }
+    })();
+  </script>
+</body>
+</html>

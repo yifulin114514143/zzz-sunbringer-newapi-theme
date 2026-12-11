@@ -1,0 +1,672 @@
+/* ==========================================================================
+ * zzz-sunbringer-newapi-theme
+ * 《绝区零》挽昼（Sunbringer）多壁纸可切换主题（适配 New API v1.x）
+ * 基于 Tailwind CSS 4 + shadcn/ui 完整颜色语义令牌覆写，零镜像改动。
+ * 设为 html[data-zzz-skin="native"] 时本文件全部主题规则自动停用。
+ * ========================================================================== */
+
+/* --- 0. 通用首页 iframe 高度修正（含 native 兜底，避免 100vh + 顶栏双滚动条） --- */
+html[data-zzz-home="1"],
+html[data-zzz-home="1"] body {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+html[data-zzz-home="1"] iframe[src*="/custom/home.html"] {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  border: 0;
+  background: transparent;
+  color-scheme: normal;
+}
+
+/* --- 1. 共享基础变量（默认延续 Sunbringer 挽昼深青石板蓝 + 冰青高光） --- */
+html[data-zzz-skin]:not([data-zzz-skin="native"]) {
+  --zzz-bg-image: url("/custom/bg/sunbringer-dusk.webp");
+  --zzz-bg-pos: 50% 28%;
+  --zzz-base-rgb: 12, 22, 29;
+  --zzz-surface-rgb: 16, 30, 40;
+  --zzz-light-base-rgb: 238, 242, 244;
+  --zzz-light-surface-rgb: 247, 251, 253;
+  --zzz-tint-line-dark: 198, 230, 240;
+  --zzz-tint-line-light: 16, 36, 48;
+
+  /* 遮罩与磨砂档位默认参数（balanced / medium） */
+  --zzz-scrim-boost: 0;
+  --zzz-route-boost: 0.17;
+  --zzz-blur: 14px;
+  --zzz-card-a-dark: 0.75;
+  --zzz-card-a-light: 0.81;
+
+  /* 浅色模式语义令牌 */
+  --zzz-accent: #0891b2;
+  --zzz-accent-fg: #f8fdff;
+  --zzz-accent-rgb: 8, 145, 178;
+  --background: rgb(var(--zzz-light-base-rgb));
+  --foreground: #10202a;
+  --card: rgba(var(--zzz-light-surface-rgb), var(--zzz-card-a-light));
+  --card-foreground: #10202a;
+  --popover: rgba(248, 251, 253, 0.95);
+  --popover-foreground: #10202a;
+  --primary: var(--zzz-accent);
+  --primary-foreground: var(--zzz-accent-fg);
+  --secondary: rgba(var(--zzz-tint-line-light), 0.075);
+  --secondary-foreground: #17303f;
+  --muted: rgba(var(--zzz-tint-line-light), 0.065);
+  --muted-foreground: #415c6c;
+  --accent: rgba(var(--zzz-accent-rgb), 0.12);
+  --accent-foreground: #0d2633;
+  --border: rgba(var(--zzz-tint-line-light), 0.14);
+  --input: rgba(var(--zzz-tint-line-light), 0.16);
+  --ring: var(--zzz-accent);
+  --sidebar: rgba(242, 247, 250, 0.78);
+  --sidebar-foreground: #10202a;
+  --sidebar-primary: var(--zzz-accent);
+  --sidebar-primary-foreground: var(--zzz-accent-fg);
+  --sidebar-accent: rgba(var(--zzz-accent-rgb), 0.13);
+  --sidebar-accent-foreground: #0c222e;
+  --sidebar-border: rgba(var(--zzz-tint-line-light), 0.12);
+  --sidebar-ring: var(--zzz-accent);
+  --chart-1: #0284c7;
+  --chart-2: #c02678;
+  --chart-3: #d97706;
+  --chart-4: #4f46e5;
+  --chart-5: #059669;
+  --radius: 0.75rem;
+
+  background-color: rgb(var(--zzz-light-base-rgb));
+}
+
+html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) {
+  --zzz-accent: #5ec8e5;
+  --zzz-accent-fg: #07151d;
+  --zzz-accent-rgb: 94, 200, 229;
+  --background: rgb(var(--zzz-base-rgb));
+  --foreground: #f0f6fa;
+  --card: rgba(var(--zzz-surface-rgb), var(--zzz-card-a-dark));
+  --card-foreground: #f0f6fa;
+  --popover: rgba(11, 20, 28, 0.94);
+  --popover-foreground: #f0f6fa;
+  --primary: var(--zzz-accent);
+  --primary-foreground: var(--zzz-accent-fg);
+  --secondary: rgba(var(--zzz-tint-line-dark), 0.10);
+  --secondary-foreground: #d9eaf2;
+  --muted: rgba(var(--zzz-tint-line-dark), 0.085);
+  --muted-foreground: #9cb7c6;
+  --accent: rgba(var(--zzz-accent-rgb), 0.16);
+  --accent-foreground: #eef8fc;
+  --border: rgba(var(--zzz-tint-line-dark), 0.15);
+  --input: rgba(var(--zzz-tint-line-dark), 0.18);
+  --ring: var(--zzz-accent);
+  --sidebar: rgba(var(--zzz-base-rgb), 0.76);
+  --sidebar-foreground: #e6f1f6;
+  --sidebar-primary: var(--zzz-accent);
+  --sidebar-primary-foreground: var(--zzz-accent-fg);
+  --sidebar-accent: rgba(var(--zzz-accent-rgb), 0.17);
+  --sidebar-accent-foreground: #f4fbfe;
+  --sidebar-border: rgba(var(--zzz-tint-line-dark), 0.12);
+  --sidebar-ring: var(--zzz-accent);
+  --chart-1: #4fd1f5;
+  --chart-2: #ea7bb8;
+  --chart-3: #f2be38;
+  --chart-4: #918cf8;
+  --chart-5: #34d399;
+
+  background-color: rgb(var(--zzz-base-rgb));
+}
+
+/* 首页放宽壁纸通透度，控制台内部页面自动加深保障表格/表单可读性 */
+html[data-zzz-skin]:not([data-zzz-skin="native"])[data-zzz-home="1"] {
+  --zzz-route-boost: 0;
+}
+
+/* --- 2. 六套挽昼 4K 预设（保留 data-zzz-skin 扩展接口，后续可直接追加其他角色） --- */
+
+/* 2.1 暮色百叶（默认，与 Sunbringer 监控看板视觉统一） */
+html[data-zzz-skin="sunbringer-dusk"] {
+  --zzz-bg-image: url("/custom/bg/sunbringer-dusk.webp");
+  --zzz-bg-pos: 50% 28%;
+}
+
+/* 2.2 星芒静坐（深暮蓝 + 晨昏星辉金，右主左留白） */
+html[data-zzz-skin="sunbringer-starlight"] {
+  --zzz-bg-image: url("/custom/bg/sunbringer-starlight.webp");
+  --zzz-bg-pos: 66% 28%;
+  --zzz-base-rgb: 14, 21, 34;
+  --zzz-surface-rgb: 19, 29, 46;
+  --zzz-light-base-rgb: 237, 240, 247;
+  --zzz-tint-line-dark: 214, 224, 245;
+  --zzz-accent: #2563eb;
+  --zzz-accent-rgb: 37, 99, 235;
+}
+html.dark[data-zzz-skin="sunbringer-starlight"] {
+  --zzz-accent: #ecc865;
+  --zzz-accent-fg: #181205;
+  --zzz-accent-rgb: 236, 200, 101;
+}
+
+/* 2.3 苍穹长枪（暴风灰蓝荒原远景，大留白极致护眼） */
+html[data-zzz-skin="sunbringer-spear"] {
+  --zzz-bg-image: url("/custom/bg/sunbringer-spear.webp");
+  --zzz-bg-pos: 58% 52%;
+  --zzz-base-rgb: 16, 24, 36;
+  --zzz-surface-rgb: 22, 33, 49;
+  --zzz-light-base-rgb: 237, 242, 246;
+  --zzz-tint-line-dark: 204, 222, 244;
+  --zzz-accent: #2b5b94;
+  --zzz-accent-rgb: 43, 91, 148;
+}
+html.dark[data-zzz-skin="sunbringer-spear"] {
+  --zzz-accent: #82b8ea;
+  --zzz-accent-fg: #08131f;
+  --zzz-accent-rgb: 130, 184, 234;
+}
+
+/* 2.4 次元立方（深空紫蓝 + 霓虹线框几何体） */
+html[data-zzz-skin="sunbringer-matrix"] {
+  --zzz-bg-image: url("/custom/bg/sunbringer-matrix.webp");
+  --zzz-bg-pos: 50% 54%;
+  --zzz-base-rgb: 11, 14, 32;
+  --zzz-surface-rgb: 17, 21, 46;
+  --zzz-light-base-rgb: 237, 239, 248;
+  --zzz-tint-line-dark: 198, 212, 250;
+  --zzz-accent: #3b5bdb;
+  --zzz-accent-rgb: 59, 91, 219;
+}
+html.dark[data-zzz-skin="sunbringer-matrix"] {
+  --zzz-accent: #63acff;
+  --zzz-accent-fg: #061024;
+  --zzz-accent-rgb: 99, 172, 255;
+}
+
+/* 2.5 琥珀余晖（温柔琥珀晚霞云海，浅色模式通透） */
+html[data-zzz-skin="sunbringer-amber"] {
+  --zzz-bg-image: url("/custom/bg/sunbringer-amber.webp");
+  --zzz-bg-pos: 64% 26%;
+  --zzz-base-rgb: 28, 22, 17;
+  --zzz-surface-rgb: 39, 30, 23;
+  --zzz-light-base-rgb: 247, 242, 236;
+  --zzz-light-surface-rgb: 253, 250, 246;
+  --zzz-tint-line-dark: 245, 224, 198;
+  --zzz-tint-line-light: 48, 34, 20;
+  --zzz-accent: #b45f1a;
+  --zzz-accent-rgb: 180, 95, 26;
+}
+html.dark[data-zzz-skin="sunbringer-amber"] {
+  --zzz-accent: #f0b066;
+  --zzz-accent-fg: #1d1206;
+  --zzz-accent-rgb: 240, 176, 102;
+}
+
+/* 2.6 苍焰双影（纯黑夜空 + 中轴苍蓝烈焰对称双影） */
+html[data-zzz-skin="sunbringer-azure"] {
+  --zzz-bg-image: url("/custom/bg/sunbringer-azure.webp");
+  --zzz-bg-pos: 50% 28%;
+  --zzz-base-rgb: 9, 14, 22;
+  --zzz-surface-rgb: 13, 21, 33;
+  --zzz-light-base-rgb: 235, 243, 248;
+  --zzz-tint-line-dark: 186, 232, 248;
+  --zzz-accent: #0284c7;
+  --zzz-accent-rgb: 2, 132, 199;
+}
+html.dark[data-zzz-skin="sunbringer-azure"] {
+  --zzz-accent: #38d3f7;
+  --zzz-accent-fg: #04131c;
+  --zzz-accent-rgb: 56, 211, 247;
+}
+
+/* --- 3. 遮罩与磨砂档位 --- */
+html[data-zzz-scrim="light"]    { --zzz-scrim-boost: -0.12; }
+html[data-zzz-scrim="balanced"] { --zzz-scrim-boost: 0; }
+html[data-zzz-scrim="focus"]    { --zzz-scrim-boost: 0.15; }
+
+html[data-zzz-blur="soft"] {
+  --zzz-blur: 8px;
+  --zzz-card-a-dark: 0.65;
+  --zzz-card-a-light: 0.73;
+}
+html[data-zzz-blur="medium"] {
+  --zzz-blur: 14px;
+  --zzz-card-a-dark: 0.75;
+  --zzz-card-a-light: 0.81;
+}
+html[data-zzz-blur="strong"] {
+  --zzz-blur: 22px;
+  --zzz-card-a-dark: 0.86;
+  --zzz-card-a-light: 0.90;
+}
+
+/* --- 4. 固定全屏壁纸层与三段式电影遮罩（独立 pseudo-element，避免滚动掉帧） --- */
+html[data-zzz-skin]:not([data-zzz-skin="native"]) body {
+  position: relative;
+  min-height: 100dvh;
+  background-color: transparent;
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--zzz-bg-image);
+  background-position: var(--zzz-bg-pos);
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: scale(1.015);
+  will-change: transform;
+  transition: background-image 0.25s ease;
+}
+
+/* 浅色遮罩：柔和压亮，顶部弱化官方角标，中部保留人物透气感 */
+html[data-zzz-skin]:not([data-zzz-skin="native"]):not(.dark) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 88% 72% at 50% 34%,
+      rgba(var(--zzz-light-base-rgb), clamp(0.14, calc(0.32 + var(--zzz-scrim-boost) + var(--zzz-route-boost)), 0.86)) 0%,
+      rgba(var(--zzz-light-base-rgb), clamp(0.42, calc(0.68 + var(--zzz-scrim-boost) + var(--zzz-route-boost)), 0.94)) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(var(--zzz-light-base-rgb), clamp(0.48, calc(0.68 + var(--zzz-scrim-boost) + var(--zzz-route-boost) * 0.6), 0.94)) 0%,
+      rgba(var(--zzz-light-base-rgb), clamp(0.10, calc(0.24 + var(--zzz-scrim-boost) + var(--zzz-route-boost)), 0.84)) 24%,
+      rgba(var(--zzz-light-base-rgb), clamp(0.16, calc(0.30 + var(--zzz-scrim-boost) + var(--zzz-route-boost)), 0.86)) 62%,
+      rgba(var(--zzz-light-base-rgb), clamp(0.56, calc(0.80 + var(--zzz-scrim-boost) + var(--zzz-route-boost) * 0.5), 0.95)) 100%
+    );
+}
+
+/* 暗色遮罩：顶部压角标与顶栏融合、中上通透露人物、底部稳托主视觉与文字 */
+html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 90% 72% at 50% 34%,
+      rgba(var(--zzz-base-rgb), clamp(0.06, calc(0.16 + var(--zzz-scrim-boost) + var(--zzz-route-boost)), 0.82)) 20%,
+      rgba(var(--zzz-base-rgb), clamp(0.38, calc(0.62 + var(--zzz-scrim-boost) + var(--zzz-route-boost)), 0.92)) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(var(--zzz-base-rgb), clamp(0.46, calc(0.66 + var(--zzz-scrim-boost) + var(--zzz-route-boost) * 0.55), 0.92)) 0%,
+      rgba(var(--zzz-base-rgb), clamp(0.08, calc(0.20 + var(--zzz-scrim-boost) + var(--zzz-route-boost)), 0.80)) 22%,
+      rgba(var(--zzz-base-rgb), clamp(0.14, calc(0.28 + var(--zzz-scrim-boost) + var(--zzz-route-boost)), 0.84)) 60%,
+      rgba(var(--zzz-base-rgb), clamp(0.58, calc(0.82 + var(--zzz-scrim-boost) + var(--zzz-route-boost) * 0.45), 0.95)) 100%
+    );
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]) #root {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  background: transparent;
+}
+
+/* --- 5. 外壳透明穿透与顶栏 / 侧边栏 / 卡片磨砂玻璃 --- */
+html[data-zzz-skin]:not([data-zzz-skin="native"]) #root > div.bg-background,
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="sidebar-wrapper"],
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="sidebar-inset"],
+html[data-zzz-skin]:not([data-zzz-skin="native"]) main.bg-background {
+  background-color: transparent;
+}
+
+/* 控制台顶部栏 */
+html[data-zzz-skin]:not([data-zzz-skin="native"]) header.sticky {
+  background-color: rgba(var(--zzz-light-surface-rgb), 0.68);
+  border-bottom: 1px solid rgba(var(--zzz-tint-line-light), 0.11);
+  -webkit-backdrop-filter: blur(calc(var(--zzz-blur) + 4px)) saturate(140%);
+  backdrop-filter: blur(calc(var(--zzz-blur) + 4px)) saturate(140%);
+  box-shadow: 0 4px 20px -12px rgba(8, 20, 28, 0.22);
+}
+
+html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) header.sticky {
+  background-color: rgba(var(--zzz-base-rgb), 0.66);
+  border-bottom: 1px solid rgba(var(--zzz-tint-line-dark), 0.12);
+  box-shadow: 0 6px 24px -12px rgba(2, 6, 10, 0.72);
+}
+
+/* 公开页悬浮顶栏内层导航条 */
+html[data-zzz-skin]:not([data-zzz-skin="native"]) header.fixed > div > div {
+  background-color: rgba(var(--zzz-light-surface-rgb), 0.62);
+  border-color: rgba(var(--zzz-tint-line-light), 0.12);
+  -webkit-backdrop-filter: blur(calc(var(--zzz-blur) + 4px)) saturate(145%);
+  backdrop-filter: blur(calc(var(--zzz-blur) + 4px)) saturate(145%);
+}
+
+html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) header.fixed > div > div {
+  background-color: rgba(var(--zzz-base-rgb), 0.56);
+  border-color: rgba(var(--zzz-tint-line-dark), 0.14);
+}
+
+/* 侧边栏磨砂 */
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="sidebar-inner"],
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="sidebar-container"] > div {
+  background-color: var(--sidebar);
+  -webkit-backdrop-filter: blur(var(--zzz-blur)) saturate(135%);
+  backdrop-filter: blur(var(--zzz-blur)) saturate(135%);
+  border-color: var(--sidebar-border);
+}
+
+/* 通用卡片与数据表容器磨砂玻璃 */
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="card"],
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="table-container"],
+html[data-zzz-skin]:not([data-zzz-skin="native"]) .bg-card {
+  background-color: var(--card);
+  border-color: var(--border);
+  -webkit-backdrop-filter: blur(var(--zzz-blur)) saturate(135%);
+  backdrop-filter: blur(var(--zzz-blur)) saturate(135%);
+  box-shadow:
+    0 12px 30px -14px rgba(10, 24, 34, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="card"],
+html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="table-container"],
+html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) .bg-card {
+  box-shadow:
+    0 14px 36px -14px rgba(2, 7, 12, 0.72),
+    inset 0 1px 0 rgba(var(--zzz-tint-line-dark), 0.14);
+}
+
+/* 避免卡片内嵌表格重复叠加两层 blur 拖慢渲染 */
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="card"] [data-slot="table-container"] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  background-color: rgba(var(--zzz-light-surface-rgb), 0.36);
+}
+
+html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="card"] [data-slot="table-container"] {
+  background-color: rgba(var(--zzz-base-rgb), 0.36);
+}
+
+/* 粘性表头保持高可读 */
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="table-header"] {
+  background-color: rgba(var(--zzz-light-surface-rgb), 0.86);
+}
+
+html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="table-header"] {
+  background-color: rgba(var(--zzz-base-rgb), 0.84);
+}
+
+/* --- 6. 弹窗、下拉菜单、选择框与提示条保持高不透明度（0.94–0.95） --- */
+html[data-zzz-skin]:not([data-zzz-skin="native"]) :is(
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="popover-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="select-content"],
+  [data-slot="combobox-content"],
+  [data-slot="sheet-content"],
+  [data-slot="drawer-content"],
+  [data-slot="navigation-menu-content"],
+  [role="dialog"],
+  [role="alertdialog"],
+  [role="menu"],
+  [role="listbox"]
+) {
+  background-color: var(--popover);
+  border-color: var(--border);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="tooltip-content"] {
+  background-color: rgba(12, 22, 29, 0.94);
+  color: #f0f6fa;
+}
+
+/* --- 7. 右下角极简换肤胶囊（native 模式下也保留，用于随时切回） --- */
+#zzz-skin-root {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#zzz-skin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 36, 48, 0.16);
+  background: rgba(246, 250, 252, 0.78);
+  color: #10202a;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 8px 24px -10px rgba(6, 16, 24, 0.34);
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+html.dark #zzz-skin-toggle {
+  border-color: rgba(206, 232, 242, 0.20);
+  background: rgba(11, 20, 28, 0.74);
+  color: #eef6fa;
+  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.72);
+}
+
+#zzz-skin-toggle:hover {
+  border-color: var(--zzz-accent, #0891b2);
+  transform: translateY(-1px);
+}
+
+#zzz-skin-toggle:focus-visible,
+#zzz-skin-panel button:focus-visible {
+  outline: 2px solid var(--zzz-accent, #0891b2);
+  outline-offset: 2px;
+}
+
+#zzz-skin-panel {
+  position: absolute;
+  right: 0;
+  bottom: 46px;
+  width: 288px;
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(16, 36, 48, 0.14);
+  background: rgba(248, 251, 253, 0.94);
+  color: #10202a;
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: 0 20px 50px -16px rgba(6, 18, 28, 0.38);
+  transform-origin: bottom right;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+html.dark #zzz-skin-panel {
+  border-color: rgba(206, 232, 242, 0.18);
+  background: rgba(11, 20, 28, 0.94);
+  color: #edf5f9;
+  box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.82);
+}
+
+#zzz-skin-panel[hidden] {
+  display: none;
+}
+
+.zzz-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.zzz-panel-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.zzz-panel-sub {
+  font-size: 11.5px;
+  opacity: 0.64;
+}
+
+.zzz-skin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.zzz-skin-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1.5px solid rgba(16, 36, 48, 0.12);
+  background: rgba(16, 36, 48, 0.04);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+html.dark .zzz-skin-item {
+  border-color: rgba(206, 232, 242, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.zzz-skin-item:hover {
+  border-color: rgba(var(--zzz-accent-rgb, 8, 145, 178), 0.65);
+}
+
+.zzz-skin-item[aria-pressed="true"] {
+  border-color: var(--zzz-accent, #0891b2);
+  box-shadow: 0 0 0 1px var(--zzz-accent, #0891b2);
+}
+
+.zzz-skin-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  background: #101b24;
+}
+
+.zzz-skin-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.zzz-skin-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.zzz-skin-native {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.zzz-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(16, 36, 48, 0.09);
+}
+
+html.dark .zzz-ctrl-row {
+  border-top-color: rgba(206, 232, 242, 0.10);
+}
+
+.zzz-ctrl-row + .zzz-ctrl-row {
+  margin-top: 9px;
+}
+
+.zzz-ctrl-label {
+  font-size: 12px;
+  opacity: 0.78;
+  white-space: nowrap;
+}
+
+.zzz-seg {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(16, 36, 48, 0.07);
+}
+
+html.dark .zzz-seg {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.zzz-seg button {
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.78;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+.zzz-seg button[aria-pressed="true"] {
+  background: var(--zzz-accent, #0891b2);
+  color: var(--zzz-accent-fg, #ffffff);
+  font-weight: 600;
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  #zzz-skin-root {
+    right: 12px;
+    bottom: 12px;
+  }
+  #zzz-skin-toggle {
+    height: 34px;
+    padding: 0 11px;
+  }
+  #zzz-skin-panel {
+    width: min(288px, calc(100vw - 24px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-zzz-skin]:not([data-zzz-skin="native"]) body::before,
+  #zzz-skin-toggle,
+  #zzz-skin-panel,
+  .zzz-skin-item,
+  .zzz-seg button {
+    transition: none;
+  }
+}
