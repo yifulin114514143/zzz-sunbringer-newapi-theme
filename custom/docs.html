@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="zh-CN" data-zzz-skin="sunbringer-dusk" data-zzz-scrim="balanced" data-zzz-blur="medium">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>接入文档 · Sunbringer API</title>
+  <script>
+    (function () {
+      var el = document.documentElement;
+      var valid = ["sunbringer-dusk","sunbringer-starlight","sunbringer-spear","sunbringer-matrix","sunbringer-amber","sunbringer-azure","native"];
+      var skin = "sunbringer-dusk", scrim = "balanced", blur = "medium", mode = "dark";
+      try {
+        var s = localStorage.getItem("sunbringer:zzz:skin");
+        if (s && valid.indexOf(s) !== -1) skin = s;
+        var c = localStorage.getItem("sunbringer:zzz:scrim");
+        if (c === "light" || c === "balanced" || c === "focus") scrim = c;
+        var b = localStorage.getItem("sunbringer:zzz:blur");
+        if (b === "soft" || b === "medium" || b === "strong") blur = b;
+        var m = localStorage.getItem("newapi:theme:v1:mode");
+        if (m === "light" || m === "dark") mode = m;
+        else if (window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches) mode = "light";
+      } catch (e) {}
+      el.dataset.zzzSkin = skin;
+      el.dataset.zzzScrim = scrim;
+      el.dataset.zzzBlur = blur;
+      el.classList.toggle("dark", mode === "dark");
+      el.style.colorScheme = mode;
+    })();
+  </script>
+  <link rel="stylesheet" href="/custom/zzz-skin.css?v=20261212b">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--foreground, #10202a);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-zzz-skin="native"] {
+      --zzz-accent: #0e72bc;
+      --zzz-accent-fg: #ffffff;
+      --zzz-accent-rgb: 14, 114, 188;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+    }
+    html.dark[data-zzz-skin="native"] {
+      --zzz-accent: #3ea4ec;
+      --zzz-accent-fg: #07131e;
+      --zzz-accent-rgb: 62, 164, 236;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    html[data-zzz-skin="native"] body { background: #f7f8fa; }
+    html.dark[data-zzz-skin="native"] body { background: #181a1f; }
+
+    /* 悬浮极简顶栏 */
+    .topbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      width: min(1140px, calc(100vw - 24px));
+      height: 52px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(var(--zzz-light-surface-rgb, 247, 251, 253), 0.72);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+      box-shadow: 0 10px 30px -14px rgba(8, 20, 30, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: opacity 0.28s ease;
+    }
+    html.dark .topbar {
+      background: rgba(var(--zzz-base-rgb, 12, 22, 29), 0.64);
+      box-shadow: 0 12px 34px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(var(--zzz-tint-line-dark, 198, 230, 240), 0.16);
+    }
+    html[data-zzz-pure="1"] .topbar,
+    html[data-zzz-pure="1"] .shell {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--foreground);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14.5px;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--zzz-accent);
+      box-shadow: 0 0 12px rgba(var(--zzz-accent-rgb), 0.72);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-links a {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      text-decoration: none;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--foreground);
+      background: rgba(var(--zzz-accent-rgb), 0.12);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--zzz-accent); }
+
+    .top-cta {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 9px;
+      background: var(--zzz-accent);
+      color: var(--zzz-accent-fg);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* 主体两栏：左目录 + 右文档 */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 88px 16px 84px;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      transition: opacity 0.28s ease;
+    }
+
+    .card-box {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: linear-gradient(
+        165deg,
+        rgba(var(--zzz-light-surface-rgb, 247, 251, 253), calc(var(--zzz-card-a-light, 0.79) - 0.04)) 0%,
+        rgba(var(--zzz-light-surface-2-rgb, 236, 243, 246), calc(var(--zzz-card-a-light, 0.79) + 0.04)) 100%
+      );
+      -webkit-backdrop-filter: blur(var(--zzz-blur, 14px)) saturate(142%);
+      backdrop-filter: blur(var(--zzz-blur, 14px)) saturate(142%);
+      box-shadow: 0 14px 36px -16px rgba(10, 24, 34, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+    html.dark .card-box {
+      background: linear-gradient(
+        165deg,
+        rgba(var(--zzz-surface-rgb, 16, 30, 40), calc(var(--zzz-card-a-dark, 0.72) - 0.04)) 0%,
+        rgba(var(--zzz-surface-deep-rgb, 11, 21, 29), calc(var(--zzz-card-a-dark, 0.72) + 0.06)) 100%
+      );
+      box-shadow: 0 16px 40px -16px rgba(2, 7, 12, 0.74), inset 0 1px 0 rgba(var(--zzz-tint-line-dark, 198, 230, 240), 0.16);
+    }
+    html[data-zzz-skin="native"] .card-box {
+      background: #ffffff;
+      backdrop-filter: none;
+    }
+    html.dark[data-zzz-skin="native"] .card-box {
+      background: #22252b;
+    }
+
+    .toc {
+      position: sticky;
+      top: 80px;
+      padding: 16px 14px;
+    }
+    .toc-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      margin: 0 0 10px 8px;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--muted-foreground);
+      text-decoration: none;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .toc a:hover {
+      color: var(--foreground);
+      background: rgba(var(--zzz-accent-rgb), 0.11);
+    }
+
+    .content {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .doc-sec {
+      padding: clamp(20px, 3vw, 28px);
+      scroll-margin-top: 80px;
+    }
+
+    .kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--zzz-accent);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+    p {
+      margin: 0 0 12px;
+      font-size: 13.8px;
+      line-height: 1.72;
+      color: var(--muted-foreground);
+    }
+    p:last-child { margin-bottom: 0; }
+    strong { color: var(--foreground); }
+
+    /* 四步速览 */
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .step-card {
+      padding: 13px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(var(--zzz-accent-rgb), 0.055);
+    }
+    .step-idx {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(var(--zzz-accent-rgb), 0.18);
+      color: var(--zzz-accent);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .step-card h3 {
+      margin: 0 0 4px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .step-card p {
+      margin: 0;
+      font-size: 12.2px;
+      line-height: 1.55;
+    }
+
+    /* 端点复制条 */
+    .ep-grid {
+      display: grid;
+      gap: 9px;
+      margin: 12px 0;
+    }
+    .ep-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(16, 36, 48, 0.055);
+    }
+    html.dark .ep-row { background: rgba(4, 10, 16, 0.44); }
+    .ep-left {
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .ep-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(var(--zzz-accent-rgb), 0.16);
+      color: var(--zzz-accent);
+    }
+    code, pre {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    .ep-url {
+      font-size: 13px;
+      color: var(--foreground);
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--foreground);
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .copy-btn:hover { border-color: var(--zzz-accent); color: var(--zzz-accent); }
+    .copy-btn.done { border-color: #22c55e; color: #22c55e; }
+
+    /* 客户端 Tab */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(16, 36, 48, 0.06);
+      margin-bottom: 12px;
+    }
+    html.dark .tabs { background: rgba(4, 10, 16, 0.44); }
+    .tab-btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--zzz-accent);
+      color: var(--zzz-accent-fg);
+      font-weight: 600;
+    }
+
+    .panel {
+      padding: 14px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(16, 36, 48, 0.045);
+    }
+    html.dark .panel { background: rgba(4, 10, 16, 0.40); }
+    .panel[hidden] { display: none; }
+
+    .panel ol {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 7px;
+      font-size: 13.2px;
+      line-height: 1.65;
+      color: var(--muted-foreground);
+    }
+
+    .code-wrap {
+      position: relative;
+      margin-top: 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(10, 20, 28, 0.06);
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+    html.dark .code-wrap { background: rgba(3, 8, 13, 0.62); }
+    .code-wrap pre {
+      margin: 0;
+      font-size: 12.2px;
+      line-height: 1.6;
+      color: var(--foreground);
+      white-space: pre;
+      word-break: normal;
+      overflow-x: auto;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+    }
+
+    /* 简洁表格 */
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .doc-table th,
+    .doc-table td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+    .doc-table tr:last-child td { border-bottom: 0; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: rgba(var(--zzz-accent-rgb), 0.14);
+      color: var(--zzz-accent);
+      font-weight: 500;
+    }
+
+    .mobile-nav {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+        padding-bottom: max(112px, calc(env(safe-area-inset-bottom) + 96px));
+      }
+      .toc { position: static; display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; }
+      .toc-title { display: none; }
+      .step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-links { display: none; }
+      .mobile-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 10px 12px;
+      }
+      .mobile-nav a {
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--foreground);
+        background: rgba(var(--zzz-accent-rgb), 0.10);
+        border: 1px solid var(--border);
+        text-decoration: none;
+      }
+    }
+    @media (max-width: 560px) {
+      .step-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>Sunbringer API</span>
+    </a>
+    <nav class="nav-links" aria-label="站点导航">
+      <a href="/">首页</a>
+      <a href="/pricing">模型广场</a>
+      <a href="/rankings">排行榜</a>
+      <a href="/custom/docs.html" class="active">文档</a>
+      <a href="/about">关于</a>
+    </nav>
+    <div class="top-right">
+      <button class="icon-btn" id="mode-btn" type="button" title="切换深浅模式" aria-label="切换深浅模式">◐</button>
+      <a class="top-cta" href="/keys/">管理令牌</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="card-box mobile-nav" aria-label="移动端快捷导航">
+      <a href="/">首页</a>
+      <a href="/pricing">模型广场</a>
+      <a href="/rankings">排行榜</a>
+      <a href="/about">关于</a>
+    </nav>
+    <aside class="card-box toc" aria-label="文档目录">
+      <div class="toc-title">接入导航</div>
+      <a href="#quickstart">1. 快速上手</a>
+      <a href="#endpoints">2. 接口地址与协议</a>
+      <a href="#clients">3. 客户端配置</a>
+      <a href="#models">4. 模型选用建议</a>
+      <a href="#faq">5. 常见问题与礼仪</a>
+    </aside>
+
+    <main class="content">
+      <section class="card-box doc-sec" id="quickstart">
+        <div class="kicker">SUNBRINGER API · DOCS</div>
+        <h1>接入文档与客户端速查</h1>
+        <p style="margin-top:8px">
+          面向同学与好友的一站式大模型接口说明。全站支持国内免梯直连，兼容 OpenAI、Anthropic 与 Gemini 标准协议，按下方 4 步即可在 3 分钟内开始对话。
+        </p>
+        <div class="step-grid">
+          <div class="step-card">
+            <span class="step-idx">1</span>
+            <h3>自主注册账号</h3>
+            <p>前往 <a href="/sign-up" style="color:var(--zzz-accent);text-decoration:none">/sign-up</a> 填用户名与密码，等下方人机验证自动打勾即完成建号。</p>
+          </div>
+          <div class="step-card">
+            <span class="step-idx">2</span>
+            <h3>激活可用额度</h3>
+            <p>新号默认额度为 0；将用户名发给管理员调额，或在<strong>钱包</strong>输入兑换码。</p>
+          </div>
+          <div class="step-card">
+            <span class="step-idx">3</span>
+            <h3>新建个人令牌</h3>
+            <p>登录后台进入 <a href="/keys/" style="color:var(--zzz-accent);text-decoration:none">API 令牌</a> 新建 Key，复制以 <code>sk-</code> 开头的密钥。</p>
+          </div>
+          <div class="step-card">
+            <span class="step-idx">4</span>
+            <h3>填入客户端</h3>
+            <p>填好下方接口地址与密钥，并确保开启<strong>流式输出（Stream）</strong>。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card-box doc-sec" id="endpoints">
+        <h2>接口地址与协议兼容</h2>
+        <p>不同客户端对路径结尾是否带 <code>/v1</code> 要求不同，按需直接复制：</p>
+        <div class="ep-grid">
+          <div class="ep-row">
+            <div class="ep-left">
+              <span class="ep-tag">根域名</span>
+              <code class="ep-url" id="url-base">https://api.sunbringer.dev</code>
+            </div>
+            <button class="copy-btn" type="button" data-copy="url-base">复制</button>
+          </div>
+          <div class="ep-row">
+            <div class="ep-left">
+              <span class="ep-tag">OpenAI /v1</span>
+              <code class="ep-url" id="url-v1">https://api.sunbringer.dev/v1</code>
+            </div>
+            <button class="copy-btn" type="button" data-copy="url-v1">复制</button>
+          </div>
+        </div>
+        <p style="font-size:12.6px">
+          • <strong>Cherry Studio / Claude Code / 多数自动拼接客户端</strong>：填根域名 <code>https://api.sunbringer.dev</code>。<br>
+          • <strong>Cursor / ChatBox / Python OpenAI SDK / 沉浸式翻译</strong>：填完整路径 <code>https://api.sunbringer.dev/v1</code>。
+        </p>
+      </section>
+
+      <section class="card-box doc-sec" id="clients">
+        <h2>主流客户端配置</h2>
+        <div class="tabs" role="tablist" aria-label="客户端配置切换">
+          <button class="tab-btn" type="button" role="tab" aria-selected="true" data-tab="cherry">Cherry Studio</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="cursor">Cursor</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="chatbox">ChatBox</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="cc">Claude Code</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="translate">沉浸式翻译</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="code">Python / curl</button>
+        </div>
+
+        <div class="panel" id="p-cherry" role="tabpanel">
+          <ol>
+            <li>打开设置 → <strong>模型服务</strong> → 点击左下角添加自定义服务商，类型选 <code>OpenAI</code>。</li>
+            <li><strong>API 密钥</strong>粘贴你的 <code>sk-...</code>，<strong>API 地址</strong>填 <code>https://api.sunbringer.dev</code>（不要多加 <code>/v1</code>）。</li>
+            <li>点击「管理 / 获取模型」，勾选常用主力模型即可使用。</li>
+          </ol>
+        </div>
+
+        <div class="panel" id="p-cursor" role="tabpanel" hidden>
+          <ol>
+            <li>打开 <code>Cursor Settings → Models → API Keys</code>。</li>
+            <li>填入你的 <strong>OpenAI API Key</strong>（<code>sk-...</code>），展开开启 <code>Override OpenAI Base URL</code> 并填写 <code>https://api.sunbringer.dev/v1</code>。</li>
+            <li>在模型列表中添加本站模型 ID（例如 <code>cn:deepseek-v4-pro</code>、<code>cn:balanced-model</code>），点击 Verify 启用。</li>
+          </ol>
+        </div>
+
+        <div class="panel" id="p-chatbox" role="tabpanel" hidden>
+          <ol>
+            <li>打开设置 → 模型提供方 → 添加自定义提供方，模式选择 <code>OpenAI API 兼容</code>。</li>
+            <li><strong>API 域名</strong>填写 <code>https://api.sunbringer.dev/v1</code>，填入个人 <code>sk-...</code> 令牌。</li>
+            <li>点击获取模型列表，确认对话设置里已勾选<strong>流式输出</strong>。</li>
+          </ol>
+        </div>
+
+        <div class="panel" id="p-cc" role="tabpanel" hidden>
+          <p>在终端或 shell 配置文件中设置以下环境变量后直接运行 <code>claude</code>：</p>
+          <div class="code-wrap">
+            <div class="code-head"><span>macOS / Linux (zsh / bash)</span><button class="copy-btn" type="button" data-copy="code-cc">复制</button></div>
+            <pre id="code-cc">export ANTHROPIC_BASE_URL="https://api.sunbringer.dev"
+export ANTHROPIC_AUTH_TOKEN="sk-你的个人令牌"</pre>
+          </div>
+        </div>
+
+        <div class="panel" id="p-translate" role="tabpanel" hidden>
+          <ol>
+            <li>打开沉浸式翻译扩展设置 → 翻译服务 → 选择 <strong>OpenAI 兼容（自定义）</strong>。</li>
+            <li>接口地址填写 <code>https://api.sunbringer.dev/v1/chat/completions</code>，填入 <code>sk-...</code> 令牌。</li>
+            <li>推荐将翻译模型设为 <code>cn:hy4flash-free</code> 或 <code>cn:fast-model</code>，延迟最低且性价比高。</li>
+          </ol>
+        </div>
+
+        <div class="panel" id="p-code" role="tabpanel" hidden>
+          <div class="code-wrap">
+            <div class="code-head"><span>Python (openai SDK)</span><button class="copy-btn" type="button" data-copy="code-py">复制</button></div>
+            <pre id="code-py">from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.sunbringer.dev/v1",
+    api_key="sk-你的个人令牌",
+)
+
+stream = client.chat.completions.create(
+    model="cn:balanced-model",
+    messages=[{"role": "user", "content": "用三句话介绍 Sunbringer API"}],
+    stream=True,
+)
+for chunk in stream:
+    if chunk.choices[0].delta.content:
+        print(chunk.choices[0].delta.content, end="", flush=True)</pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-head"><span>curl 流式连通测试</span><button class="copy-btn" type="button" data-copy="code-curl">复制</button></div>
+            <pre id="code-curl">curl https://api.sunbringer.dev/v1/chat/completions \
+  -H "Authorization: Bearer sk-你的个人令牌" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"cn:hy4flash-free","stream":true,"messages":[{"role":"user","content":"你好"}]}'</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="card-box doc-sec" id="models">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+          <h2 style="margin:0">主力模型选用建议</h2>
+          <a href="/pricing" style="font-size:13px;color:var(--zzz-accent);text-decoration:none;font-weight:500">查看完整模型广场 →</a>
+        </div>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>使用场景</th>
+              <th>推荐模型</th>
+              <th>特点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill">极速日常 / 翻译</span></td>
+              <td><code>cn:hy4flash-free</code> · <code>cn:fast-model</code> · <code>cn:glm-5.3-flash</code></td>
+              <td>首字快、消耗极低，适合网页翻译与高频问答</td>
+            </tr>
+            <tr>
+              <td><span class="pill">均衡全能</span></td>
+              <td><code>cn:balanced-model</code> · <code>cn:kimi-k3-1</code> · <code>cn:minimax-m4</code></td>
+              <td>兼顾响应速度与中文长文本理解、写作润色</td>
+            </tr>
+            <tr>
+              <td><span class="pill">深度推理 / 代码</span></td>
+              <td><code>cn:deepseek-v4-pro</code> · <code>cn:deep-model</code> · <code>cn:glm-5.4</code></td>
+              <td>复杂算法、调试排错与严谨逻辑推演首选</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card-box doc-sec" id="faq">
+        <h2>常见问题与使用礼仪</h2>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>现象 / 状态码</th>
+              <th>原因与处理方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>HTTP 524</code> 超时</td>
+              <td>未开启流式输出导致长思考等待超 100 秒；在客户端勾选 <strong>Stream / 流式输出</strong> 即可根治。</td>
+            </tr>
+            <tr>
+              <td><code>401 / 403</code> 鉴权或额度不足</td>
+              <td>检查是否复制了完整 <code>sk-</code> 令牌、或新注册账号初始额度仍为 0（联系管理员调额或在钱包兑换）。</td>
+            </tr>
+            <tr>
+              <td><code>429</code> 请求频率受限</td>
+              <td>为保护共享号池稳定，单账号默认限频 25 次/分钟，稍等数秒重试即可。</td>
+            </tr>
+            <tr>
+              <td><strong>节约共享资源</strong></td>
+              <td>发送截图前先压缩分辨率；切换新问题请及时新建对话，避免整段历史反复重传消耗额度。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script defer src="/custom/zzz-switcher.js?v=20261212b"></script>
+  <script>
+    (function () {
+      "use strict";
+      var origin = (window.location.origin && window.location.origin !== "null")
+        ? window.location.origin.replace(/\/$/, "")
+        : "https://api.sunbringer.dev";
+
+      var elBase = document.getElementById("url-base");
+      var elV1 = document.getElementById("url-v1");
+      if (elBase) elBase.textContent = origin;
+      if (elV1) elV1.textContent = origin + "/v1";
+
+      // 深浅模式一键切换（与 New API 共用同一份 localStorage 键）
+      var modeBtn = document.getElementById("mode-btn");
+      if (modeBtn) {
+        modeBtn.addEventListener("click", function () {
+          var isDark = document.documentElement.classList.toggle("dark");
+          var next = isDark ? "dark" : "light";
+          document.documentElement.style.colorScheme = next;
+          try { localStorage.setItem("newapi:theme:v1:mode", next); } catch (e) {}
+        });
+      }
+
+      // 客户端 Tab 切换
+      document.querySelectorAll("[data-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.dataset.tab;
+          document.querySelectorAll("[data-tab]").forEach(function (b) {
+            b.setAttribute("aria-selected", b.dataset.tab === key ? "true" : "false");
+          });
+          document.querySelectorAll(".panel").forEach(function (p) {
+            p.hidden = p.id !== ("p-" + key);
+          });
+        });
+      });
+
+      // 一键复制
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = document.getElementById(btn.dataset.copy);
+          if (!target) return;
+          var text = target.textContent || "";
+          var done = function (ok) {
+            btn.textContent = ok ? "已复制" : "复制失败";
+            btn.classList.toggle("done", !!ok);
+            clearTimeout(btn._t);
+            btn._t = setTimeout(function () {
+              btn.textContent = "复制";
+              btn.classList.remove("done");
+            }, 1500);
+          };
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+          } else {
+            done(false);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

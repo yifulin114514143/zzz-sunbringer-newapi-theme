@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="zh-CN" data-zzz-skin="sunbringer-dusk" data-zzz-scrim="balanced" data-zzz-blur="medium">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>关于 · Sunbringer API</title>
+  <script>
+    (function () {
+      var el = document.documentElement;
+      var embedded = false;
+      try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+      el.dataset.embedded = embedded ? "1" : "0";
+      var mode = "dark";
+      if (!embedded) {
+        try {
+          var savedMode = localStorage.getItem("newapi:theme:v1:mode");
+          if (savedMode === "light" || savedMode === "dark") mode = savedMode;
+          else if (window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches) mode = "light";
+          var s = localStorage.getItem("sunbringer:zzz:skin");
+          if (s) el.dataset.zzzSkin = s;
+          var c = localStorage.getItem("sunbringer:zzz:scrim");
+          if (c) el.dataset.zzzScrim = c;
+          var b = localStorage.getItem("sunbringer:zzz:blur");
+          if (b) el.dataset.zzzBlur = b;
+        } catch (e) {}
+      } else if (window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        mode = "light";
+      }
+      el.classList.toggle("dark", mode === "dark");
+      el.style.colorScheme = mode;
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg-image: url("/custom/bg/sunbringer-dusk.webp");
+      --bg-pos: 50% 28%;
+      --base-rgb: 12, 22, 29;
+      --panel-rgb-d: 14, 25, 35;
+      --panel-rgb-d2: 10, 19, 27;
+      --panel-rgb-l: 247, 251, 253;
+      --panel-rgb-l2: 236, 243, 246;
+      --line-rgb-d: 198, 230, 240;
+      --line-rgb-l: 16, 36, 48;
+      --accent: #0891b2;
+      --accent-fg: #f8fdff;
+      --accent-rgb: 8, 145, 178;
+      --fg: #0d1d27;
+      --fg-muted: #294454;
+      --card-a: 0.80;
+      --panel-border: rgba(var(--line-rgb-l), 0.14);
+      --blur: 14px;
+      --hero-shadow: 0 1px 16px rgba(248, 252, 255, 0.96);
+    }
+
+    html.dark {
+      --accent: #5ec8e5;
+      --accent-fg: #06151d;
+      --accent-rgb: 94, 200, 229;
+      --fg: #f0f6fa;
+      --fg-muted: #bdd2de;
+      --card-a: 0.72;
+      --panel-border: rgba(var(--line-rgb-d), 0.15);
+      --hero-shadow: 0 4px 24px rgba(4, 10, 16, 0.80);
+    }
+
+    html[data-zzz-skin="sunbringer-starlight"] {
+      --bg-image: url("/custom/bg/sunbringer-starlight.webp");
+      --bg-pos: 66% 28%;
+      --base-rgb: 14, 21, 34;
+      --panel-rgb-d: 18, 28, 45;
+      --panel-rgb-d2: 12, 20, 33;
+      --accent: #2563eb;
+      --accent-rgb: 37, 99, 235;
+    }
+    html.dark[data-zzz-skin="sunbringer-starlight"] {
+      --accent: #ecc865;
+      --accent-fg: #181205;
+      --accent-rgb: 236, 200, 101;
+    }
+
+    html[data-zzz-skin="sunbringer-spear"] {
+      --bg-image: url("/custom/bg/sunbringer-spear.webp");
+      --bg-pos: 58% 52%;
+      --base-rgb: 16, 24, 36;
+      --panel-rgb-d: 20, 31, 47;
+      --panel-rgb-d2: 13, 21, 33;
+      --accent: #2b5b94;
+      --accent-rgb: 43, 91, 148;
+    }
+    html.dark[data-zzz-skin="sunbringer-spear"] {
+      --accent: #82b8ea;
+      --accent-fg: #08131f;
+      --accent-rgb: 130, 184, 234;
+    }
+
+    html[data-zzz-skin="sunbringer-matrix"] {
+      --bg-image: url("/custom/bg/sunbringer-matrix.webp");
+      --bg-pos: 50% 54%;
+      --base-rgb: 11, 14, 32;
+      --panel-rgb-d: 16, 20, 44;
+      --panel-rgb-d2: 10, 13, 30;
+      --accent: #3b5bdb;
+      --accent-rgb: 59, 91, 219;
+    }
+    html.dark[data-zzz-skin="sunbringer-matrix"] {
+      --accent: #63acff;
+      --accent-fg: #061024;
+      --accent-rgb: 99, 172, 255;
+    }
+
+    html[data-zzz-skin="sunbringer-amber"] {
+      --bg-image: url("/custom/bg/sunbringer-amber.webp");
+      --bg-pos: 64% 26%;
+      --base-rgb: 28, 22, 17;
+      --panel-rgb-d: 36, 28, 21;
+      --panel-rgb-d2: 24, 18, 13;
+      --panel-rgb-l: 253, 249, 244;
+      --panel-rgb-l2: 245, 238, 230;
+      --line-rgb-d: 245, 224, 198;
+      --accent: #b45f1a;
+      --accent-rgb: 180, 95, 26;
+    }
+    html.dark[data-zzz-skin="sunbringer-amber"] {
+      --accent: #f0b066;
+      --accent-fg: #1d1206;
+      --accent-rgb: 240, 176, 102;
+    }
+
+    html[data-zzz-skin="sunbringer-azure"] {
+      --bg-image: url("/custom/bg/sunbringer-azure.webp");
+      --bg-pos: 50% 28%;
+      --base-rgb: 9, 14, 22;
+      --panel-rgb-d: 13, 21, 33;
+      --panel-rgb-d2: 8, 13, 21;
+      --accent: #0284c7;
+      --accent-rgb: 2, 132, 199;
+    }
+    html.dark[data-zzz-skin="sunbringer-azure"] {
+      --accent: #38d3f7;
+      --accent-fg: #04131c;
+      --accent-rgb: 56, 211, 247;
+    }
+
+    html[data-zzz-skin="native"] {
+      --accent: #0e72bc;
+      --accent-fg: #ffffff;
+      --accent-rgb: 14, 114, 188;
+      --panel-border: rgba(15, 23, 42, 0.12);
+      --hero-shadow: none;
+    }
+    html.dark[data-zzz-skin="native"] {
+      --accent: #3ea4ec;
+      --accent-fg: #07131e;
+      --accent-rgb: 62, 164, 236;
+      --panel-border: rgba(255, 255, 255, 0.11);
+    }
+
+    html[data-zzz-blur="soft"]   { --blur: 8px;  --card-a: 0.66; }
+    html[data-zzz-blur="strong"] { --blur: 22px; --card-a: 0.86; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--fg);
+      background: transparent;
+      -webkit-font-smoothing: antialiased;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(var(--accent-rgb), 0.34) transparent;
+    }
+
+    html[data-zzz-skin="native"] body { background: #f7f8fa; }
+    html.dark[data-zzz-skin="native"] body { background: #181a1f; }
+
+    html[data-embedded="0"]:not([data-zzz-skin="native"]) body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: var(--bg-image) var(--bg-pos) / cover no-repeat;
+      transform: scale(1.015);
+    }
+    html[data-embedded="0"]:not([data-zzz-skin="native"]) body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(238, 242, 244, 0.72) 0%, rgba(238, 242, 244, 0.36) 34%, rgba(238, 242, 244, 0.84) 100%);
+    }
+    html.dark[data-embedded="0"]:not([data-zzz-skin="native"]) body::after {
+      background: linear-gradient(180deg, rgba(var(--base-rgb), 0.68) 0%, rgba(var(--base-rgb), 0.28) 32%, rgba(var(--base-rgb), 0.86) 100%);
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: clamp(5.2rem, 10vh, 6.4rem) clamp(1.25rem, 4vw, 2.25rem) 5.5rem;
+      display: grid;
+      gap: 20px;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      animation: fadeUp 0.28s ease-out both;
+    }
+
+    html[data-zzz-pure="1"] .wrap {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.992);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass {
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid var(--panel-border);
+      background: linear-gradient(165deg, rgba(var(--panel-rgb-l), calc(var(--card-a) - 0.04)) 0%, rgba(var(--panel-rgb-l2), calc(var(--card-a) + 0.04)) 100%);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(142%);
+      backdrop-filter: blur(var(--blur)) saturate(142%);
+      box-shadow: 0 14px 36px -16px rgba(10, 24, 34, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.76);
+      transition: border-color 0.2s ease, box-shadow 0.22s ease, transform 0.2s ease;
+    }
+    html.dark .glass {
+      background: linear-gradient(165deg, rgba(var(--panel-rgb-d), calc(var(--card-a) - 0.04)) 0%, rgba(var(--panel-rgb-d2), calc(var(--card-a) + 0.06)) 100%);
+      box-shadow: 0 16px 40px -16px rgba(2, 7, 12, 0.74), inset 0 1px 0 rgba(var(--line-rgb-d), 0.16);
+    }
+    html[data-zzz-skin="native"] .glass {
+      background: #ffffff;
+      box-shadow: 0 4px 18px -8px rgba(15, 23, 42, 0.12);
+      backdrop-filter: none;
+    }
+    html.dark[data-zzz-skin="native"] .glass {
+      background: #22252b;
+    }
+
+    /* 顶部站点名片 */
+    .hero-card {
+      padding: clamp(22px, 3.6vw, 32px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    html:not([data-zzz-skin="native"]) .hero-card::before,
+    html:not([data-zzz-skin="native"]) .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    html:not([data-zzz-skin="native"]) .hero-card::before {
+      top: -1px; left: -1px;
+      border-top: 1.5px solid var(--accent);
+      border-left: 1.5px solid var(--accent);
+      border-top-left-radius: 16px;
+    }
+    html:not([data-zzz-skin="native"]) .hero-card::after {
+      right: -1px; bottom: -1px;
+      border-right: 1.5px solid var(--accent);
+      border-bottom: 1.5px solid var(--accent);
+      border-bottom-right-radius: 16px;
+    }
+
+    .badge-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid rgba(var(--accent-rgb), 0.26);
+      background: rgba(var(--accent-rgb), 0.10);
+      color: var(--fg);
+      margin-bottom: 12px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.24);
+      animation: pulse 2.6s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
+      50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.06); }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .sub {
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--fg-muted);
+      max-width: 56ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: filter 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      padding: 0 22px;
+    }
+    html[data-zzz-skin="native"] .btn-primary { clip-path: none; }
+    .btn-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+    .btn-ghost {
+      border: 1px solid var(--panel-border);
+      background: rgba(var(--accent-rgb), 0.06);
+      color: var(--fg);
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    /* 三格核心特质 */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .feat {
+      padding: 18px 20px;
+    }
+    .feat:hover {
+      border-color: rgba(var(--accent-rgb), 0.34);
+      transform: translateY(-2px);
+    }
+    .feat-kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .feat h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .feat p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--fg-muted);
+    }
+
+    /* 架构流转条 + 接入规则 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .section-card {
+      padding: 20px 22px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .section-tag {
+      font-size: 11.5px;
+      color: var(--fg-muted);
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .flow-node {
+      padding: 11px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--panel-border);
+      background: rgba(var(--accent-rgb), 0.06);
+      text-align: center;
+    }
+    .flow-node strong {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      white-space: nowrap;
+    }
+    .flow-node span {
+      display: block;
+      font-size: 11px;
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    .note-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--fg-muted);
+    }
+    .note-list li {
+      padding-left: 13px;
+      position: relative;
+    }
+    .note-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 5px;
+      height: 5px;
+      border-radius: 1.5px;
+      background: var(--accent);
+    }
+    .note-list strong { color: var(--fg); }
+
+    /* Sunbringer 生态矩阵 */
+    .eco-list {
+      display: grid;
+      gap: 10px;
+    }
+    .eco-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--panel-border);
+      background: rgba(var(--accent-rgb), 0.05);
+      color: var(--fg);
+      text-decoration: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+    }
+    .eco-item:hover {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.10);
+      transform: translateX(2px);
+    }
+    .eco-item strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .eco-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--fg-muted);
+      margin-top: 2px;
+    }
+    .eco-arrow {
+      font-size: 13px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* 底部开源合规致谢 */
+    .credits {
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.2px;
+      color: var(--fg-muted);
+    }
+    .credits a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .credits a:hover { text-decoration: underline; }
+
+    @media (max-width: 820px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wrap, .dot, .glass, .btn, .eco-item { animation: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="glass hero-card">
+      <div>
+        <div class="badge-row">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="about-status">Sunbringer API · 非商用同学小站</span>
+        </div>
+        <h1 id="about-title">关于 Sunbringer API</h1>
+        <p class="sub">
+          专为身边同学与学习伙伴搭建的轻量大模型聚合中转站。以一套统一、简洁的 OpenAI / Anthropic / Gemini 兼容接口，把国内外主流主力模型收敛到一个稳定高速的个人入口。
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" data-nav="/custom/docs.html" href="https://api.sunbringer.dev/custom/docs.html" target="_top">阅读接入文档</a>
+        <a class="btn btn-ghost" data-nav="/pricing" href="https://api.sunbringer.dev/pricing" target="_top">模型广场</a>
+      </div>
+    </section>
+
+    <section class="grid-3" aria-label="核心特性">
+      <article class="glass feat">
+        <div class="feat-kicker">01 · DIRECT</div>
+        <h2>国内直连 · 极速流式</h2>
+        <p>由 Cloudflare 边缘接入与 TCP BBR 拥塞优化协同加速，全协议端到端流式直出，手机与电脑端无需额外代理即可稳定连接。</p>
+      </article>
+      <article class="glass feat">
+        <div class="feat-kicker">02 · PRIVACY</div>
+        <h2>零正文留存 · 安全防护</h2>
+        <p>网关仅统计每次请求的 Token 消耗与耗时用于额度记账，不保存任何聊天对话正文；全站启用 Cloudflare Turnstile 人机防护。</p>
+      </article>
+      <article class="glass feat">
+        <div class="feat-kicker">03 · TRANSPARENT</div>
+        <h2>非商用熟人共享</h2>
+        <p>仅限内部同学与朋友日常学习、写代码与研究使用；新号默认初始额度为 0，由管理员手动调额或通过兑换码激活，杜绝盗刷。</p>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="glass section-card">
+        <div class="section-head">
+          <h2>请求链路与使用规则</h2>
+          <span class="section-tag">统一协议 · 低噪高效</span>
+        </div>
+        <div class="flow" aria-label="请求流转">
+          <div class="flow-node"><strong>你的客户端</strong><span>Cherry · Cursor</span></div>
+          <div class="flow-node"><strong>边缘接入</strong><span>HTTPS · QUIC</span></div>
+          <div class="flow-node"><strong>Sunbringer 网关</strong><span>鉴权 · 路由</span></div>
+          <div class="flow-node"><strong>多模型上游</strong><span>文本 · 推理</span></div>
+        </div>
+        <ul class="note-list">
+          <li><strong>注册与激活</strong>：通过 <a data-nav="/sign-up" href="https://api.sunbringer.dev/sign-up" target="_top" style="color:var(--accent);text-decoration:none">注册页</a> 自主建号后，将用户名发给管理员调额，或在<strong>钱包</strong>输入兑换码即可生效。</li>
+          <li><strong>流式输出必开</strong>：长思考推理模型请在客户端开启 <strong>Stream</strong>，避免单次静默等待超过 100 秒触发网关超时。</li>
+          <li><strong>珍惜共享配额</strong>：请勿对外公开分发个人 <code>sk-</code> 令牌，切话题及时新建对话、传图前适当压缩。</li>
+        </ul>
+      </article>
+
+      <article class="glass section-card">
+        <div class="section-head">
+          <h2>Sunbringer 站点生态</h2>
+          <span class="section-tag">sunbringer.dev</span>
+        </div>
+        <div class="eco-list">
+          <a class="eco-item" href="https://kb.sunbringer.dev" target="_blank" rel="noopener noreferrer">
+            <div>
+              <strong>Sunbringer 节点监控看板</strong>
+              <span>全集群服务器实时状态、负载与在线率一览</span>
+            </div>
+            <span class="eco-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="eco-item" href="https://zz.sunbringer.dev" target="_blank" rel="noopener noreferrer">
+            <div>
+              <strong>Zzone · 绝区零实时资讯站</strong>
+              <span>多语言官方公告、漫展情报与周边聚合追踪</span>
+            </div>
+            <span class="eco-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="eco-item" data-nav="/custom/docs.html" href="https://api.sunbringer.dev/custom/docs.html" target="_top">
+            <div>
+              <strong>Sunbringer API 专属接入文档</strong>
+              <span>Cherry Studio / Cursor / Claude Code 配置速查</span>
+            </div>
+            <span class="eco-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <footer class="glass credits">
+      <span>
+        内核基于 <a href="https://github.com/QuantumNous/new-api" target="_blank" rel="noopener noreferrer">New API</a>
+        与 <a href="https://github.com/songquanpeng/one-api" target="_blank" rel="noopener noreferrer">One API</a>
+        （遵循 <a href="https://github.com/QuantumNous/new-api/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL v3.0</a> 开源协议）
+      </span>
+      <span>视觉主题：《绝区零》挽昼 4K 官方壁纸定制</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var el = document.documentElement;
+      var embedded = el.dataset.embedded === "1";
+      var siteOrigin = (!embedded && window.location.origin && window.location.origin !== "null")
+        ? window.location.origin
+        : "https://api.sunbringer.dev";
+
+      function updateOrigin(origin) {
+        if (!origin || !/^https?:\/\//.test(origin)) return;
+        siteOrigin = origin.replace(/\/$/, "");
+        document.querySelectorAll("a[data-nav]").forEach(function (a) {
+          a.href = siteOrigin + a.dataset.nav;
+        });
+      }
+
+      function applyStatus(st) {
+        if (!st) return;
+        var title = document.getElementById("about-title");
+        var badge = document.getElementById("about-status");
+        if (st.systemName && title) title.textContent = "关于 " + st.systemName;
+        if (badge) {
+          badge.textContent = st.online
+            ? ((st.systemName || "Sunbringer API") + (st.version ? (" · " + st.version) : "") + " · 运行中")
+            : "Sunbringer API · 非商用同学小站";
+        }
+      }
+
+      document.querySelectorAll("a[data-nav]").forEach(function (a) {
+        a.addEventListener("click", function (ev) {
+          if (!embedded) return;
+          if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+          ev.preventDefault();
+          try { window.parent.postMessage({ type: "sunbringer:nav", path: a.dataset.nav }, "*"); } catch (e) {}
+        });
+      });
+
+      window.addEventListener("message", function (ev) {
+        if (embedded && ev.source !== window.parent) return;
+        var msg = ev.data;
+        if (!msg || typeof msg !== "object" || msg.type !== "sunbringer:state") return;
+        if (msg.skin) el.dataset.zzzSkin = msg.skin;
+        if (msg.scrim) el.dataset.zzzScrim = msg.scrim;
+        if (msg.blur) el.dataset.zzzBlur = msg.blur;
+        if (msg.mode === "dark" || msg.mode === "light") {
+          el.classList.toggle("dark", msg.mode === "dark");
+          el.style.colorScheme = msg.mode;
+        }
+        if (msg.pure) el.dataset.zzzPure = "1";
+        else if (el.dataset.zzzPure) delete el.dataset.zzzPure;
+        if (msg.origin) updateOrigin(msg.origin);
+        if (msg.status) applyStatus(msg.status);
+      });
+
+      if (embedded) {
+        try { window.parent.postMessage({ type: "sunbringer:ready" }, "*"); } catch (e) {}
+      } else {
+        updateOrigin(siteOrigin);
+      }
+    })();
+  </script>
+</body>
+</html>

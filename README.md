@@ -5,16 +5,16 @@
 ## 特性亮点
 
 - **零镜像改动 & 首帧防闪烁**：通过 Nginx 仅在 `location /` 的 `text/html` 响应中注入同步内联脚本，首绘前写入 `data-zzz-skin` / `data-zzz-scrim` / `data-zzz-blur`，避免刷新先闪白或默认蓝色；推理接口 `/(v1|v1beta|...)/` 完全绕过 `sub_filter`，保持零缓冲与 `no-store`。
-- **6 套挽昼原生 4K（`3840×2160`）官方壁纸 + `native` 一键兜底**：
-  - 默认皮肤 **`sunbringer-dusk`（暮色百叶）** 延续 [zzz-sunbringer-nezha-theme](https://github.com/yifulin114514143/zzz-sunbringer-nezha-theme) 的深青石板蓝磨砂玻璃与冰青高光（`#5ec8e5` / 浅色 `#0891b2`）。
-  - 右下角默认折叠的「外观」胶囊支持实时切换 6 套挽昼 4K 皮肤 / `native` 原生样式，以及**遮罩（通透 / 标准 / 专注）**、**磨砂（轻盈 / 标准 / 柔和）**三档调节；预览缩略图仅在展开面板时懒加载（6 张合计 `26.7 KB`）。
+- **6 套挽昼原生 4K（`3840×2160`）官方壁纸 + 悬停预加载 + 纯享壁纸模式 + `native` 一键兜底**：
+  - 默认皮肤 **`sunbringer-dusk`（暮色百叶）** 延续 [zzz-sunbringer-nezha-theme](https://github.com/yifulin114514143/zzz-sunbringer-nezha-theme) 的 `165deg` 斜向磨砂玻璃光泽、悬浮主题色边光与冰青高光（`#5ec8e5` / 浅色 `#0891b2`）。
+  - 右下角折叠「外观」胶囊支持实时切换 6 套挽昼 4K 皮肤 / `native` 原生样式，以及**遮罩（通透 / 标准 / 专注）**、**磨砂（轻盈 / 标准 / 柔和）**三档调节；缩略图按需懒加载，悬停缩略图即静默预加载对应 4K `.webp` 实现无闪烁秒切；旁置小眼睛「纯享壁纸」按钮一键隐匿前景 UI 全屏赏图（按 `Esc` 恢复）。
   - 保留 `html[data-zzz-skin="..."]` 扩展架构，方便后续继续追加其他角色。
-- **独立满屏首页（`custom/home.html`）**：
-  - 嵌入 New API 沙箱 `iframe`（不含 `allow-same-origin`）时，背景保持透明无缝复用父层同一张 4K 壁纸（零重复解码、零接缝错位），并通过 `postMessage` 双向桥接外观状态、亮/暗模式、实时 `/api/status`、顶层路由跳转（兼容 `v1.x` 的 `/sign-in`、`/keys/`、`/playground/`、`/pricing`、`/dashboard/`）与剪贴板一键复制。
-  - 在 `sunbringer-starlight` 与 `sunbringer-amber`（人物居右）两套皮肤下，桌面端自动切换为左对齐单列布局，让右半屏人物完整露脸。
-  - 内置 `Cherry Studio` / `ChatBox` / `Claude Code` 配置切换、一键复制接口地址及流式输出/省流提醒。
-- **可读性优先的控制台覆写**：非首页自动适度加深背景遮罩保障表格、日志与表单清晰；弹窗、下拉菜单、Select、Popover 等浮层维持 `0.94–0.95` 高不透明度；卡片内嵌表格取消二次 `backdrop-filter` 避免掉帧。
-- **适配 `v1.x` 的静态缓存优化**：将 Nginx 强缓存范围从旧版 `/assets/` 扩展至 `^/(static|assets)/`（`7d immutable`），壁纸目录 `/custom/bg/` 缓存 30 天。
+- **三页一体定制化（`home.html` / `about.html` / `docs.html`）**：
+  - `custom/home.html`（独立满屏首页）与 `custom/about.html`（关于中转站）嵌入 New API 沙箱 `iframe` 时透明复用父层 4K 壁纸并经 `postMessage` 实时同步皮肤、亮暗 `color-scheme`、纯享模式、`/api/status` 与剪贴板复制；`sunbringer-starlight` / `sunbringer-amber` 下首页桌面端自动左对齐给右侧人物留白。
+  - `custom/docs.html`（独立中文接入文档）共享本地外观与明暗设置，内置 `Cherry Studio` / `Cursor` / `ChatBox` / `Claude Code` / `沉浸式翻译` / `Python & curl` 配置速查与一键复制。
+- **全站页面精细化覆写**：
+  - 模型广场（`/pricing`）精修斜向玻璃卡片、降噪压淡 `0` 计数筛选与无实时数据占位行、防底栏数值重叠；排行榜（`/rankings`）升级悬浮磨砂分段胶囊、单列稀疏收敛与柔化图表；认证页（`/sign-in` / `/sign-up`）补对角 L 型角标与 Turnstile `65px` 居中防抖占位；侧边栏当前项加 `2.5px` 发光竖条、全站启用 `tabular-nums` 等宽数字与主题色滚动条。
+- **适配 `v1.x` 的静态缓存优化**：`^/(static|assets)/` 强缓存 `7d immutable`，`/custom/bg/` 缓存 30 天，`/custom/*.html` 精准短缓存 `5m` 方便随时更新文案。
 
 ## 收录壁纸清单（全原生 4K `3840×2160` WebP）
 
@@ -35,9 +35,11 @@
 │   ├── bg/
 │   │   ├── sunbringer-*.webp         # 6 张 3840×2160 官方 4K 壁纸（总计 1.32 MB）
 │   │   └── thumb-sunbringer-*.webp   # 6 张 240×135 懒加载预览图（总计 26.7 KB）
-│   ├── zzz-skin.css                  # 语义变量覆写、预设色盘、磨砂玻璃与胶囊样式
-│   ├── zzz-switcher.js               # 外观切换器与 sandbox iframe postMessage 双向桥
-│   └── home.html                     # 独立满屏首页（兼容嵌入与独立直开）
+│   ├── zzz-skin.css                  # 语义变量覆写、斜向玻璃卡片、广场/榜单/认证页精修
+│   ├── zzz-switcher.js               # 外观切换器、4K 悬停预加载、纯享模式与双 iframe 桥
+│   ├── home.html                     # 独立满屏首页（兼容嵌入与独立直开）
+│   ├── about.html                    # 定制关于页（兼容嵌入与独立直开）
+│   └── docs.html                     # 定制专属接入文档（共享 6 套皮肤与明暗模式）
 ├── deploy/
 │   ├── nginx-snippet.conf.example    # 脱敏版 Nginx 缓存与 sub_filter 注入模板
 │   └── home-page-backup.md           # 原首页 Markdown 文案备份
@@ -53,10 +55,10 @@
    REMOTE_HOST="ubuntu@your-server" SSH_KEY="$HOME/.ssh/your_key" ./deploy.sh
    ```
 2. 备份现有 Nginx 站点配置后，参考 [deploy/nginx-snippet.conf.example](deploy/nginx-snippet.conf.example) 添加 `/custom/bg/`、`/custom/`、`^/(static|assets)/` 与 `location /` 的 `sub_filter` 配置，执行 `sudo nginx -t && sudo systemctl reload nginx`。
-3. 在 New API 后台 **系统设置 → 运营/个性化设置 → 首页内容（`HomePageContent`）** 中填入完整 URL：
-   ```text
-   https://YOUR_DOMAIN/custom/home.html
-   ```
+3. 在 New API 后台 **系统设置 → 运营/个性化设置** 中分别填入：
+   - 首页内容（`HomePageContent`）：`https://YOUR_DOMAIN/custom/home.html`
+   - 关于内容（`About`）：`https://YOUR_DOMAIN/custom/about.html`
+   - 文档地址（`general_setting.docs_link`）：`https://YOUR_DOMAIN/custom/docs.html`
 
 ## 扩展新角色皮肤
 

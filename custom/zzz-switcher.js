@@ -1,5 +1,5 @@
 /* ==========================================================================
- * zzz-sunbringer-newapi-theme · 外观切换器与首页 iframe 双向桥接
+ * zzz-sunbringer-newapi-theme (v2) · 外观切换器、4K 预加载、纯享模式与双 iframe 桥接
  * ========================================================================== */
 (function () {
   "use strict";
@@ -13,14 +13,13 @@
 
   var DEFAULT_SKIN = "sunbringer-dusk";
 
-  // 扩展新角色时仅需在此处与 zzz-skin.css / home.html 同步追加一项即可
   var SKINS = [
-    { id: "sunbringer-dusk", name: "暮色百叶", dot: "#5ec8e5", thumb: "/custom/bg/thumb-sunbringer-dusk.webp" },
-    { id: "sunbringer-starlight", name: "星芒静坐", dot: "#ecc865", thumb: "/custom/bg/thumb-sunbringer-starlight.webp" },
-    { id: "sunbringer-spear", name: "苍穹长枪", dot: "#82b8ea", thumb: "/custom/bg/thumb-sunbringer-spear.webp" },
-    { id: "sunbringer-matrix", name: "次元立方", dot: "#63acff", thumb: "/custom/bg/thumb-sunbringer-matrix.webp" },
-    { id: "sunbringer-amber", name: "琥珀余晖", dot: "#f0b066", thumb: "/custom/bg/thumb-sunbringer-amber.webp" },
-    { id: "sunbringer-azure", name: "苍焰双影", dot: "#38d3f7", thumb: "/custom/bg/thumb-sunbringer-azure.webp" },
+    { id: "sunbringer-dusk", name: "暮色百叶", dot: "#5ec8e5", thumb: "/custom/bg/thumb-sunbringer-dusk.webp", full: "/custom/bg/sunbringer-dusk.webp" },
+    { id: "sunbringer-starlight", name: "星芒静坐", dot: "#ecc865", thumb: "/custom/bg/thumb-sunbringer-starlight.webp", full: "/custom/bg/sunbringer-starlight.webp" },
+    { id: "sunbringer-spear", name: "苍穹长枪", dot: "#82b8ea", thumb: "/custom/bg/thumb-sunbringer-spear.webp", full: "/custom/bg/sunbringer-spear.webp" },
+    { id: "sunbringer-matrix", name: "次元立方", dot: "#63acff", thumb: "/custom/bg/thumb-sunbringer-matrix.webp", full: "/custom/bg/sunbringer-matrix.webp" },
+    { id: "sunbringer-amber", name: "琥珀余晖", dot: "#f0b066", thumb: "/custom/bg/thumb-sunbringer-amber.webp", full: "/custom/bg/sunbringer-amber.webp" },
+    { id: "sunbringer-azure", name: "苍焰双影", dot: "#38d3f7", thumb: "/custom/bg/thumb-sunbringer-azure.webp", full: "/custom/bg/sunbringer-azure.webp" },
   ];
 
   var VALID_SKINS = SKINS.map(function (s) { return s.id; }).concat(["native"]);
@@ -40,6 +39,8 @@
   var cachedAuth = { checked: false, isAuth: false };
   var statusFetching = false;
   var thumbsLoaded = false;
+  var preloadedFull = {};
+  var pureMode = false;
 
   function readPref(key, allowed, fallback) {
     try {
@@ -65,40 +66,53 @@
       scrim: docEl.dataset.zzzScrim || readPref(KEYS.scrim, ["light", "balanced", "focus"], "balanced"),
       blur: docEl.dataset.zzzBlur || readPref(KEYS.blur, ["soft", "medium", "strong"], "medium"),
       mode: currentMode(),
+      pure: pureMode,
     };
   }
 
-  function getHomeIframe() {
-    return document.querySelector('iframe[src*="/custom/home.html"]');
+  function preloadFullBg(url) {
+    if (!url || preloadedFull[url]) return;
+    preloadedFull[url] = true;
+    var img = new Image();
+    img.decoding = "async";
+    img.src = url;
   }
 
-  function postToHome(payload) {
-    var frame = getHomeIframe();
-    if (!frame || !frame.contentWindow) return;
-    try {
-      frame.contentWindow.postMessage(payload, "*");
-    } catch (e) {}
+  function getCustomIframes() {
+    return Array.prototype.slice.call(
+      document.querySelectorAll('iframe[src*="/custom/home.html"], iframe[src*="/custom/about.html"]')
+    );
   }
 
-  function syncHomeIframe() {
+  function postToFrames(payload) {
+    getCustomIframes().forEach(function (frame) {
+      if (!frame || !frame.contentWindow) return;
+      try {
+        frame.contentWindow.postMessage(payload, "*");
+      } catch (e) {}
+    });
+  }
+
+  function syncCustomIframes() {
     var st = getState();
-    var frame = getHomeIframe();
-    if (frame) {
+    var frames = getCustomIframes();
+    frames.forEach(function (frame) {
       frame.style.colorScheme = st.mode;
-    }
-    postToHome({
+    });
+    postToFrames({
       type: "sunbringer:state",
       skin: st.skin,
       scrim: st.scrim,
       blur: st.blur,
       mode: st.mode,
+      pure: st.pure,
       origin: window.location.origin,
       status: cachedStatus,
       isAuth: cachedAuth.isAuth,
     });
   }
 
-  function ensureHomeData() {
+  function ensureSiteData() {
     if (statusFetching || cachedStatus) return;
     statusFetching = true;
     fetch("/api/status", { credentials: "same-origin" })
@@ -109,15 +123,17 @@
             online: true,
             version: j.data.version || "",
             systemName: j.data.system_name || "Sunbringer API",
+            registerEnabled: !!j.data.register_enabled,
+            docsLink: j.data.docs_link || "/custom/docs.html",
           };
         } else {
-          cachedStatus = { online: false, version: "", systemName: "Sunbringer API" };
+          cachedStatus = { online: false, version: "", systemName: "Sunbringer API", registerEnabled: true, docsLink: "/custom/docs.html" };
         }
-        syncHomeIframe();
+        syncCustomIframes();
       })
       .catch(function () {
-        cachedStatus = { online: false, version: "", systemName: "Sunbringer API" };
-        syncHomeIframe();
+        cachedStatus = { online: false, version: "", systemName: "Sunbringer API", registerEnabled: true, docsLink: "/custom/docs.html" };
+        syncCustomIframes();
       })
       .finally(function () {
         statusFetching = false;
@@ -125,7 +141,6 @@
 
     if (!cachedAuth.checked) {
       cachedAuth.checked = true;
-      // 仅基于本地缓存标记判断是否已登录，避免未登录访客在控制台产生额外 401 报错
       try {
         var raw = localStorage.getItem("user") || localStorage.getItem("auth-storage") || "";
         if (raw && raw.indexOf("access_token") !== -1 && raw.indexOf('"access_token":null') === -1) {
@@ -137,34 +152,104 @@
 
   var AUTH_RE = /^\/(sign-in|sign-up|register|forgot-password|reset|user\/reset|otp|setup)(\/|$)/;
 
-  function updateHomeFlag() {
+  function detectRoute(path) {
+    if (AUTH_RE.test(path)) return "auth";
+    if (/^\/pricing(\/|$)/.test(path)) return "pricing";
+    if (/^\/rankings(\/|$)/.test(path)) return "rankings";
+    if (/^\/about(\/|$)/.test(path)) return "about";
+    if (/^\/playground(\/|$)/.test(path)) return "playground";
+    return "";
+  }
+
+  /* 模型广场轻量 DOM 降噪标记（仅加 data 属性，不增删 React 节点） */
+  function annotatePricingNoise() {
+    if (docEl.dataset.zzzRoute !== "pricing") return;
+    var aside = document.querySelector("aside.bg-card");
+    if (aside) {
+      aside.querySelectorAll("button").forEach(function (btn) {
+        if (btn.getAttribute("aria-pressed") === "true") {
+          if (btn.dataset.zzzZero) delete btn.dataset.zzzZero;
+          return;
+        }
+        var spans = btn.querySelectorAll("span");
+        var last = spans.length ? spans[spans.length - 1] : null;
+        if (last && last.textContent && last.textContent.trim() === "0") {
+          btn.dataset.zzzZero = "1";
+        } else if (btn.dataset.zzzZero) {
+          delete btn.dataset.zzzZero;
+        }
+      });
+    }
+    document.querySelectorAll('[data-slot="card-footer"]').forEach(function (footer) {
+      var dl = footer.querySelector("dl");
+      if (!dl) return;
+      var txt = (dl.textContent || "").replace(/\s+/g, "");
+      if (txt.indexOf("—s") !== -1 && txt.indexOf("—t/s") !== -1) {
+        dl.dataset.zzzEmptyMetrics = "1";
+      } else if (dl.dataset.zzzEmptyMetrics) {
+        delete dl.dataset.zzzEmptyMetrics;
+      }
+    });
+  }
+
+  function updateRouteFlags() {
     var path = window.location.pathname || "/";
     var isRoot = path === "/" || path === "/index.html";
-    if (AUTH_RE.test(path)) {
-      if (docEl.dataset.zzzRoute !== "auth") docEl.dataset.zzzRoute = "auth";
+    var route = detectRoute(path);
+
+    if (route) {
+      if (docEl.dataset.zzzRoute !== route) docEl.dataset.zzzRoute = route;
     } else if (docEl.dataset.zzzRoute) {
       delete docEl.dataset.zzzRoute;
     }
-    var frame = getHomeIframe();
-    if (isRoot && frame) {
-      if (docEl.dataset.zzzHome !== "1") {
-        docEl.dataset.zzzHome = "1";
-      }
+
+    var frames = getCustomIframes();
+    var hasHome = false;
+    frames.forEach(function (frame) {
+      if ((frame.getAttribute("src") || "").indexOf("/custom/home.html") !== -1) hasHome = true;
       if (!frame.dataset.zzzBound) {
         frame.dataset.zzzBound = "1";
-        frame.addEventListener("load", syncHomeIframe);
+        frame.addEventListener("load", syncCustomIframes);
       }
-      ensureHomeData();
-      syncHomeIframe();
+    });
+
+    if (isRoot && hasHome) {
+      if (docEl.dataset.zzzHome !== "1") docEl.dataset.zzzHome = "1";
     } else if (!isRoot && docEl.dataset.zzzHome) {
       delete docEl.dataset.zzzHome;
     }
+
+    if (frames.length > 0) {
+      ensureSiteData();
+      syncCustomIframes();
+    }
+
+    if (route === "pricing") {
+      annotatePricingNoise();
+    }
+  }
+
+  function setPureMode(next) {
+    var active = !!next && getState().skin !== "native";
+    pureMode = active;
+    if (active) {
+      docEl.dataset.zzzPure = "1";
+      setOpen(false);
+    } else if (docEl.dataset.zzzPure) {
+      delete docEl.dataset.zzzPure;
+    }
+    if (pureBtnEl) {
+      pureBtnEl.setAttribute("aria-pressed", active ? "true" : "false");
+      pureBtnEl.setAttribute("title", active ? "恢复界面（Esc）" : "纯享壁纸（隐藏界面）");
+    }
+    syncCustomIframes();
   }
 
   function applyState(next, persist) {
     if (next.skin && VALID_SKINS.indexOf(next.skin) !== -1) {
       docEl.dataset.zzzSkin = next.skin;
       if (persist) writePref(KEYS.skin, next.skin);
+      if (next.skin === "native" && pureMode) setPureMode(false);
     }
     if (next.scrim && ["light", "balanced", "focus"].indexOf(next.scrim) !== -1) {
       docEl.dataset.zzzScrim = next.scrim;
@@ -175,7 +260,7 @@
       if (persist) writePref(KEYS.blur, next.blur);
     }
     refreshPanelButtons();
-    syncHomeIframe();
+    syncCustomIframes();
   }
 
   function copyText(text) {
@@ -202,9 +287,10 @@
     }
   }
 
-  // 构建右下角折叠式换肤胶囊
+  // 构建右下角折叠式换肤胶囊 + 纯享壁纸按钮
   var panelEl = null;
   var toggleEl = null;
+  var pureBtnEl = null;
 
   function refreshPanelButtons() {
     if (!panelEl) return;
@@ -260,7 +346,10 @@
       btn.innerHTML =
         '<img class="zzz-skin-thumb" alt="' + s.name + '" data-src="' + s.thumb + '" decoding="async">' +
         '<span class="zzz-skin-meta"><span>' + s.name + '</span><span class="zzz-skin-dot" style="background:' + s.dot + '"></span></span>';
+      btn.addEventListener("mouseenter", function () { preloadFullBg(s.full); });
+      btn.addEventListener("focus", function () { preloadFullBg(s.full); });
       btn.addEventListener("click", function () {
+        preloadFullBg(s.full);
         applyState({ skin: s.id }, true);
       });
       grid.appendChild(btn);
@@ -307,8 +396,26 @@
     panel.appendChild(makeSegRow("遮罩", SCRIMS, "setScrim", "scrim"));
     panel.appendChild(makeSegRow("磨砂", BLURS, "setBlur", "blur"));
 
+    // 纯享壁纸按钮（隐藏前景 UI 欣赏 4K 壁纸）
+    var pureBtn = document.createElement("button");
+    pureBtn.id = "zzz-pure-toggle";
+    pureBtn.className = "zzz-fab";
+    pureBtn.type = "button";
+    pureBtn.setAttribute("aria-pressed", "false");
+    pureBtn.setAttribute("aria-label", "纯享壁纸模式");
+    pureBtn.setAttribute("title", "纯享壁纸（隐藏界面）");
+    pureBtn.innerHTML =
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>' +
+      '<circle cx="12" cy="12" r="3"/></svg>';
+    pureBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      setPureMode(!pureMode);
+    });
+
     var toggle = document.createElement("button");
     toggle.id = "zzz-skin-toggle";
+    toggle.className = "zzz-fab";
     toggle.type = "button";
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-controls", "zzz-skin-panel");
@@ -321,46 +428,55 @@
 
     toggle.addEventListener("click", function (ev) {
       ev.stopPropagation();
+      if (pureMode) setPureMode(false);
       setOpen(panel.hidden);
     });
 
     document.addEventListener("click", function (ev) {
       if (!panel.hidden && !root.contains(ev.target)) {
         setOpen(false);
+      } else if (pureMode && !root.contains(ev.target)) {
+        setPureMode(false);
       }
     });
 
     document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape" && !panel.hidden) {
-        setOpen(false);
-        toggle.focus();
+      if (ev.key === "Escape") {
+        if (!panel.hidden) {
+          setOpen(false);
+          toggle.focus();
+        } else if (pureMode) {
+          setPureMode(false);
+        }
       }
     });
 
     root.appendChild(panel);
+    root.appendChild(pureBtn);
     root.appendChild(toggle);
     document.body.appendChild(root);
     panelEl = panel;
     toggleEl = toggle;
+    pureBtnEl = pureBtn;
     refreshPanelButtons();
   }
 
-  // 与首页 sandbox iframe 通信（iframe 无 allow-same-origin，需由父层校验 source）
+  // 与首页 / 关于页 sandbox iframe 通信（iframe 无 allow-same-origin，需由父层校验 source）
   window.addEventListener("message", function (ev) {
-    var frame = getHomeIframe();
-    if (!frame || ev.source !== frame.contentWindow) return;
+    var matched = getCustomIframes().some(function (f) { return f && ev.source === f.contentWindow; });
+    if (!matched) return;
     var msg = ev.data;
     if (!msg || typeof msg !== "object") return;
     if (msg.type === "sunbringer:ready") {
-      ensureHomeData();
-      syncHomeIframe();
+      ensureSiteData();
+      syncCustomIframes();
     } else if (msg.type === "sunbringer:copy" && typeof msg.text === "string") {
       if (msg.text.length > 2048) return;
       copyText(msg.text).then(function (ok) {
-        postToHome({ type: "sunbringer:copied", id: msg.id || "", ok: ok });
+        postToFrames({ type: "sunbringer:copied", id: msg.id || "", ok: ok });
       });
     } else if (msg.type === "sunbringer:nav" && typeof msg.path === "string") {
-      if (/^\/[a-zA-Z0-9/_-]*$/.test(msg.path)) {
+      if (/^\/[a-zA-Z0-9/._-]*$/.test(msg.path)) {
         window.location.assign(msg.path);
       }
     }
@@ -377,37 +493,37 @@
     }
   });
 
-  // 监听 html.dark / html.light 变化以实时同步首页 iframe
+  // 监听 html.dark / html.light 变化以实时同步首页与关于页 iframe
   new MutationObserver(function () {
-    syncHomeIframe();
+    syncCustomIframes();
   }).observe(docEl, { attributes: true, attributeFilter: ["class"] });
 
-  // 监听 SPA 路由切换与首页 iframe 挂载
+  // 监听 SPA 路由切换与页面挂载
   ["pushState", "replaceState"].forEach(function (fn) {
     var orig = history[fn];
     history[fn] = function () {
       var ret = orig.apply(this, arguments);
-      setTimeout(updateHomeFlag, 0);
+      setTimeout(updateRouteFlags, 0);
       return ret;
     };
   });
-  window.addEventListener("popstate", updateHomeFlag);
+  window.addEventListener("popstate", updateRouteFlags);
 
-  var homeCheckScheduled = false;
-  function scheduleHomeFlag() {
-    if (homeCheckScheduled) return;
-    homeCheckScheduled = true;
+  var checkScheduled = false;
+  function scheduleRouteCheck() {
+    if (checkScheduled) return;
+    checkScheduled = true;
     (window.requestAnimationFrame || setTimeout)(function () {
-      homeCheckScheduled = false;
-      updateHomeFlag();
+      checkScheduled = false;
+      updateRouteFlags();
     });
   }
 
   function boot() {
     applyState(getState(), false);
     mountSwitcher();
-    updateHomeFlag();
-    new MutationObserver(scheduleHomeFlag).observe(document.body, { childList: true, subtree: true });
+    updateRouteFlags();
+    new MutationObserver(scheduleRouteCheck).observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === "loading") {

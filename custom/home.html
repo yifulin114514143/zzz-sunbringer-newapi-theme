@@ -217,6 +217,13 @@
       align-items: flex-end;
       justify-content: center;
       padding: clamp(4.75rem, 9vh, 6rem) clamp(1.25rem, 4vw, 3.5rem) max(4.25rem, 7vh);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    html[data-zzz-pure="1"] .stage {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.992);
     }
 
     .layout {
@@ -318,6 +325,11 @@
     .dot.ok {
       background: #22c55e;
       box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.24);
+      animation: dotPulse 2.6s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
+      50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.06); }
     }
     .dot.err {
       background: #ef4444;
@@ -418,16 +430,27 @@
       text-decoration: underline;
     }
 
-    /* HUD 磨砂接入面板（四角极细 L 型角标） */
+    /* HUD 磨砂接入面板（四角极细 L 型角标 + 斜向玻璃光泽） */
     .hud-card {
       position: relative;
       padding: 20px 20px 16px;
-      border-radius: 10px;
-      background: var(--panel-bg);
+      border-radius: 12px;
+      background: linear-gradient(165deg, rgba(var(--panel-rgb-l), 0.76) 0%, rgba(236, 243, 246, 0.84) 100%);
       border: 1px solid var(--panel-border);
-      -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
-      backdrop-filter: blur(var(--blur)) saturate(140%);
-      box-shadow: 0 18px 44px -18px rgba(4, 10, 18, 0.56);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(142%);
+      backdrop-filter: blur(var(--blur)) saturate(142%);
+      box-shadow: 0 18px 44px -18px rgba(4, 10, 18, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.76);
+      transition: border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+    html.dark .hud-card {
+      background: linear-gradient(165deg, rgba(var(--panel-rgb-d), 0.70) 0%, rgba(var(--base-rgb), 0.80) 100%);
+      box-shadow: 0 18px 44px -18px rgba(2, 6, 12, 0.76), inset 0 1px 0 rgba(var(--line-rgb-d), 0.16);
+    }
+    html[data-zzz-skin="native"] .hud-card {
+      background: var(--panel-bg);
+    }
+    .hud-card:hover {
+      border-color: rgba(var(--accent-rgb), 0.36);
     }
 
     html:not([data-zzz-skin="native"]) .hud-card::before,
@@ -445,14 +468,14 @@
       left: -1px;
       border-top: 1.5px solid var(--accent);
       border-left: 1.5px solid var(--accent);
-      border-top-left-radius: 4px;
+      border-top-left-radius: 12px;
     }
     html:not([data-zzz-skin="native"]) .hud-card::after {
       right: -1px;
       bottom: -1px;
       border-right: 1.5px solid var(--accent);
       border-bottom: 1.5px solid var(--accent);
-      border-bottom-right-radius: 4px;
+      border-bottom-right-radius: 12px;
     }
 
     .card-title {
@@ -670,11 +693,12 @@
         <h1 id="site-title">Sunbringer API</h1>
         <p class="lead">面向同学的轻量大模型聚合接口，统一兼容 OpenAI、Claude 与 Gemini 协议，仅记录 Token 用量与耗时，不留存对话正文。</p>
         <div class="actions">
-          <a class="btn-primary" id="cta-primary" data-nav="/keys/" href="https://api.sunbringer.dev/keys/" target="_top">管理令牌</a>
-          <a class="btn-secondary" id="cta-secondary" data-nav="/sign-in" href="https://api.sunbringer.dev/sign-in" target="_top">登录账号</a>
+          <a class="btn-primary" id="cta-primary" data-nav="/sign-in" href="https://api.sunbringer.dev/sign-in" target="_top">登录账号</a>
+          <a class="btn-secondary" id="cta-secondary" data-nav="/sign-up" href="https://api.sunbringer.dev/sign-up" target="_top">立即注册</a>
           <span class="text-links">
-            <a data-nav="/playground/" href="https://api.sunbringer.dev/playground/" target="_top">在线体验</a>
             <a data-nav="/pricing" href="https://api.sunbringer.dev/pricing" target="_top">模型广场</a>
+            <a data-nav="/custom/docs.html" href="https://api.sunbringer.dev/custom/docs.html" target="_top">接入文档</a>
+            <a data-nav="/about" href="https://api.sunbringer.dev/about" target="_top">关于</a>
           </span>
         </div>
       </section>
@@ -682,7 +706,7 @@
       <aside class="hud-card" aria-label="快速接入指南">
         <div class="card-title">
           <span>快速接入</span>
-          <span class="card-note">仅限受邀内部使用</span>
+          <span class="card-note">开放注册 · 内部共享</span>
         </div>
 
         <div class="endpoint-list">
@@ -697,19 +721,23 @@
         </div>
 
         <ol class="steps">
-          <li><span class="step-num">1</span><span>使用分配账号登录，在<strong>钱包</strong>凭兑换码领取额度</span></li>
+          <li><span class="step-num">1</span><span>完成<strong>注册并登录</strong>，联系管理员加额或在<strong>钱包</strong>兑码</span></li>
           <li><span class="step-num">2</span><span>前往<strong>令牌</strong>新建个人 API Key（<code>sk-...</code>）</span></li>
           <li><span class="step-num">3</span><span>按下方客户端填入接口地址与令牌即可对话</span></li>
         </ol>
 
         <div class="tabs" role="tablist" aria-label="客户端配置示例">
           <button class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-cherry" data-tab="cherry">Cherry Studio</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-cursor" data-tab="cursor">Cursor</button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-chatbox" data-tab="chatbox">ChatBox</button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-cc" data-tab="cc">Claude Code</button>
         </div>
 
         <div class="tab-panel" id="panel-cherry" role="tabpanel">
           服务商选 <code>OpenAI 兼容</code>，API 地址填上方<strong>首行域名</strong>（自动补 <code>/v1</code>），粘贴令牌后点击获取模型。
+        </div>
+        <div class="tab-panel" id="panel-cursor" role="tabpanel" hidden>
+          打开 <code>Settings → Models</code>，开启 <code>Override OpenAI Base URL</code> 填入 <strong><code>/v1</code> 路径</strong>，粘贴令牌并添加模型名。
         </div>
         <div class="tab-panel" id="panel-chatbox" role="tabpanel" hidden>
           添加自定义提供方（OpenAI API 兼容），API 域名填上方 <strong><code>/v1</code> 完整路径</strong>，手动拉取所需文本模型。
@@ -782,9 +810,9 @@ export ANTHROPIC_AUTH_TOKEN="你的令牌"</pre>
           primary.textContent = "登录账号";
           primary.dataset.nav = "/sign-in";
           primary.href = siteOrigin + "/sign-in";
-          secondary.textContent = "管理令牌";
-          secondary.dataset.nav = "/keys/";
-          secondary.href = siteOrigin + "/keys/";
+          secondary.textContent = "立即注册";
+          secondary.dataset.nav = "/sign-up";
+          secondary.href = siteOrigin + "/sign-up";
         }
       }
 
@@ -865,6 +893,8 @@ export ANTHROPIC_AUTH_TOKEN="你的令牌"</pre>
           if (msg.scrim) el.dataset.zzzScrim = msg.scrim;
           if (msg.blur) el.dataset.zzzBlur = msg.blur;
           if (msg.mode) setMode(msg.mode);
+          if (msg.pure) el.dataset.zzzPure = "1";
+          else if (el.dataset.zzzPure) delete el.dataset.zzzPure;
           if (msg.origin) updateOriginRefs(msg.origin);
           if (msg.status) renderStatus(msg.status);
           if (typeof msg.isAuth === "boolean") renderAuth(msg.isAuth);
