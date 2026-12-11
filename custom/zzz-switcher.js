@@ -82,6 +82,10 @@
 
   function syncHomeIframe() {
     var st = getState();
+    var frame = getHomeIframe();
+    if (frame) {
+      frame.style.colorScheme = st.mode;
+    }
     postToHome({
       type: "sunbringer:state",
       skin: st.skin,
@@ -131,9 +135,16 @@
     }
   }
 
+  var AUTH_RE = /^\/(sign-in|sign-up|register|forgot-password|reset|user\/reset|otp|setup)(\/|$)/;
+
   function updateHomeFlag() {
     var path = window.location.pathname || "/";
     var isRoot = path === "/" || path === "/index.html";
+    if (AUTH_RE.test(path)) {
+      if (docEl.dataset.zzzRoute !== "auth") docEl.dataset.zzzRoute = "auth";
+    } else if (docEl.dataset.zzzRoute) {
+      delete docEl.dataset.zzzRoute;
+    }
     var frame = getHomeIframe();
     if (isRoot && frame) {
       if (docEl.dataset.zzzHome !== "1") {

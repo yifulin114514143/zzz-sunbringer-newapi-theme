@@ -10,7 +10,7 @@
   - 右下角默认折叠的「外观」胶囊支持实时切换 6 套挽昼 4K 皮肤 / `native` 原生样式，以及**遮罩（通透 / 标准 / 专注）**、**磨砂（轻盈 / 标准 / 柔和）**三档调节；预览缩略图仅在展开面板时懒加载（6 张合计 `26.7 KB`）。
   - 保留 `html[data-zzz-skin="..."]` 扩展架构，方便后续继续追加其他角色。
 - **独立满屏首页（`custom/home.html`）**：
-  - 嵌入 New API 沙箱 `iframe`（不含 `allow-same-origin`）时，背景保持透明无缝复用父层同一张 4K 壁纸（零重复解码、零接缝错位），并通过 `postMessage` 双向桥接外观状态、亮/暗模式、实时 `/api/status`、顶层路由跳转（兼容 `v1.x` 的 `/sign-in`、`/keys/`、`/playground/`、`/models/`、`/dashboard/`）与剪贴板一键复制。
+  - 嵌入 New API 沙箱 `iframe`（不含 `allow-same-origin`）时，背景保持透明无缝复用父层同一张 4K 壁纸（零重复解码、零接缝错位），并通过 `postMessage` 双向桥接外观状态、亮/暗模式、实时 `/api/status`、顶层路由跳转（兼容 `v1.x` 的 `/sign-in`、`/keys/`、`/playground/`、`/pricing`、`/dashboard/`）与剪贴板一键复制。
   - 在 `sunbringer-starlight` 与 `sunbringer-amber`（人物居右）两套皮肤下，桌面端自动切换为左对齐单列布局，让右半屏人物完整露脸。
   - 内置 `Cherry Studio` / `ChatBox` / `Claude Code` 配置切换、一键复制接口地址及流式输出/省流提醒。
 - **可读性优先的控制台覆写**：非首页自动适度加深背景遮罩保障表格、日志与表单清晰；弹窗、下拉菜单、Select、Popover 等浮层维持 `0.94–0.95` 高不透明度；卡片内嵌表格取消二次 `backdrop-filter` 避免掉帧。

@@ -18,6 +18,7 @@ fi
 
 echo "==> 同步 custom/ 至 ${REMOTE_HOST}:${REMOTE_DIR}"
 ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" "sudo install -d -m 0755 '${REMOTE_DIR}' '${REMOTE_DIR}/bg'"
+export COPYFILE_DISABLE=1
 tar -C "${SCRIPT_DIR}/custom" -cf - . \
   | ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" "sudo tar -C '${REMOTE_DIR}' -xf - && sudo chown -R root:root '${REMOTE_DIR}' && sudo find '${REMOTE_DIR}' -type d -exec chmod 0755 {} + && sudo find '${REMOTE_DIR}' -type f -exec chmod 0644 {} +"
 

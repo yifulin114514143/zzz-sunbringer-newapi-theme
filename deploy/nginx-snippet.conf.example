@@ -32,6 +32,7 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Connection "";
         proxy_set_header Host $host;
+        proxy_hide_header Cache-Control;
         include /etc/nginx/snippets/api-sec-headers.conf;
         add_header Cache-Control "public, max-age=604800, immutable" always;
     }
@@ -64,9 +65,8 @@ server {
         proxy_set_header X-Forwarded-Proto https;
         # 仅在回环回源段关闭压缩以便 sub_filter 匹配；面向用户端仍由边缘 CDN/Brotli 压缩
         proxy_set_header Accept-Encoding "";
-        sub_filter_types text/html;
         sub_filter_once on;
-        sub_filter '</head>' '<script>(function(){var e=document.documentElement,v=["sunbringer-dusk","sunbringer-starlight","sunbringer-spear","sunbringer-matrix","sunbringer-amber","sunbringer-azure","native"],s="sunbringer-dusk",c="balanced",b="medium";try{var a=localStorage.getItem("sunbringer:zzz:skin");if(a&&v.indexOf(a)!==-1)s=a;var d=localStorage.getItem("sunbringer:zzz:scrim");if(d==="light"||d==="balanced"||d==="focus")c=d;var f=localStorage.getItem("sunbringer:zzz:blur");if(f==="soft"||f==="medium"||f==="strong")b=f;}catch(x){}e.dataset.zzzSkin=s;e.dataset.zzzScrim=c;e.dataset.zzzBlur=b;if(location.pathname==="/"||location.pathname==="/index.html")e.dataset.zzzHome="1";})();</script><link rel="stylesheet" href="/custom/zzz-skin.css?v=20261211a"><script defer src="/custom/zzz-switcher.js?v=20261211a"></script></head>';
+        sub_filter '</head>' '<script>(function(){var e=document.documentElement,v=["sunbringer-dusk","sunbringer-starlight","sunbringer-spear","sunbringer-matrix","sunbringer-amber","sunbringer-azure","native"],s="sunbringer-dusk",c="balanced",b="medium";try{var a=localStorage.getItem("sunbringer:zzz:skin");if(a&&v.indexOf(a)!==-1)s=a;var d=localStorage.getItem("sunbringer:zzz:scrim");if(d==="light"||d==="balanced"||d==="focus")c=d;var f=localStorage.getItem("sunbringer:zzz:blur");if(f==="soft"||f==="medium"||f==="strong")b=f;}catch(x){}e.dataset.zzzSkin=s;e.dataset.zzzScrim=c;e.dataset.zzzBlur=b;if(location.pathname==="/"||location.pathname==="/index.html")e.dataset.zzzHome="1";if(["sign-in","sign-up","register","forgot-password","reset","otp","setup"].indexOf(location.pathname.split("/")[1])!==-1||location.pathname.indexOf("/user/reset")===0)e.dataset.zzzRoute="auth";})();</script><link rel="stylesheet" href="/custom/zzz-skin.css?v=20261211b"><script defer src="/custom/zzz-switcher.js?v=20261211b"></script></head>';
         proxy_buffering off;
         proxy_cache off;
         proxy_read_timeout 300s;
