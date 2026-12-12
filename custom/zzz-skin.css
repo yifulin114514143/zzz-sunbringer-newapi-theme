@@ -1,5 +1,5 @@
 /* ==========================================================================
- * zzz-sunbringer-newapi-theme (v2)
+ * zzz-sunbringer-newapi-theme (v3)
  * 《绝区零》挽昼（Sunbringer）多壁纸可切换主题（适配 New API v1.x）
  * 基于 Tailwind CSS 4 + shadcn/ui 完整颜色语义令牌覆写，零镜像改动。
  * 设为 html[data-zzz-skin="native"] 时本文件全部主题规则自动停用。
@@ -901,6 +901,275 @@ html[data-zzz-skin]:not([data-zzz-skin="native"])[data-zzz-route="playground"] t
 
 html.dark[data-zzz-skin]:not([data-zzz-skin="native"])[data-zzz-route="playground"] textarea {
   background-color: rgba(var(--zzz-surface-deep-rgb), 0.78);
+}
+
+/* --- 5.9 API 密钥页快捷端点胶囊条、语义色分组徽章与控制台呼吸感布局 --- */
+html[data-zzz-route="keys"] [data-slot="sidebar-inset"] main {
+  padding-top: 4.1rem;
+}
+
+#zzz-keys-endpoints {
+  position: fixed;
+  z-index: 30;
+  display: none;
+  padding: 0 1.5rem;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s ease;
+}
+
+html[data-zzz-route="keys"]:not([data-zzz-pure="1"]) #zzz-keys-endpoints {
+  display: block;
+}
+
+/* 打开抽屉/弹窗或页面明显下滚时自动隐身，零遮挡 */
+body:has([data-slot="sheet-content"], [data-slot="sheet-overlay"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"]) #zzz-keys-endpoints,
+#zzz-keys-endpoints[data-scrolled="1"] {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+.zzz-ep-inner {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 36, 48, 0.13);
+  background: rgba(246, 250, 253, 0.80);
+  color: #10202a;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+  box-shadow: 0 8px 24px -14px rgba(10, 24, 34, 0.22);
+}
+
+html.dark .zzz-ep-inner {
+  border-color: rgba(198, 230, 240, 0.14);
+  background: rgba(13, 24, 33, 0.78);
+  color: #e8f3f8;
+  box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(198, 230, 240, 0.12);
+}
+
+.zzz-ep-heading {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.68;
+  white-space: nowrap;
+}
+
+.zzz-ep-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.zzz-ep-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(16, 36, 48, 0.12);
+  background: rgba(16, 36, 48, 0.045);
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+html.dark .zzz-ep-chip {
+  border-color: rgba(198, 230, 240, 0.14);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.zzz-ep-chip:hover {
+  border-color: rgba(var(--zzz-accent-rgb, 94, 200, 229), 0.55);
+  background: rgba(var(--zzz-accent-rgb, 94, 200, 229), 0.10);
+}
+
+.zzz-ep-chip[data-copied="1"] {
+  border-color: rgba(52, 211, 153, 0.72);
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.zzz-ep-tag {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #0284c7;
+}
+
+html.dark .zzz-ep-tag {
+  color: #67d6f2;
+}
+
+.zzz-ep-chip[data-ep-tone="green"] .zzz-ep-tag {
+  color: #059669;
+}
+
+html.dark .zzz-ep-chip[data-ep-tone="green"] .zzz-ep-tag {
+  color: #4ade80;
+}
+
+.zzz-ep-sep {
+  width: 1px;
+  height: 12px;
+  background: currentColor;
+  opacity: 0.18;
+  flex-shrink: 0;
+}
+
+.zzz-ep-url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zzz-ep-copy {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.62;
+  flex-shrink: 0;
+  transition: opacity 0.14s ease, color 0.14s ease;
+}
+
+.zzz-ep-chip:hover .zzz-ep-copy {
+  opacity: 1;
+}
+
+.zzz-ep-chip[data-copied="1"] .zzz-ep-copy {
+  color: #34d399;
+  opacity: 1;
+}
+
+.zzz-ep-pricing {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--zzz-accent, #5ec8e5);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 7px;
+  transition: background-color 0.14s ease;
+}
+
+.zzz-ep-pricing:hover {
+  background: rgba(var(--zzz-accent-rgb, 94, 200, 229), 0.12);
+}
+
+/* 语义色分组徽章与下拉列表（仅靠 data-zzz-group 属性着色，兼容全部 6 套挽昼壁纸） */
+[data-zzz-group] {
+  --zzz-grp-rgb: var(--zzz-accent-rgb, 94, 200, 229);
+}
+[data-zzz-group="default"]  { --zzz-grp-rgb: 56, 189, 248; }
+[data-zzz-group="deepseek"] { --zzz-grp-rgb: 96, 165, 250; }
+[data-zzz-group="glm"]      { --zzz-grp-rgb: 167, 139, 250; }
+[data-zzz-group="kimi"]     { --zzz-grp-rgb: 45, 212, 191; }
+[data-zzz-group="minimax"]  { --zzz-grp-rgb: 244, 114, 182; }
+[data-zzz-group="hunyuan"]  { --zzz-grp-rgb: 59, 130, 246; }
+[data-zzz-group="lite"]     { --zzz-grp-rgb: 52, 211, 153; }
+[data-zzz-group="routing"]  { --zzz-grp-rgb: 251, 191, 36; }
+[data-zzz-group="vip"]      { --zzz-grp-rgb: 245, 158, 11; }
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-zzz-group][data-zzz-group-kind="cell"] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 20px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(var(--zzz-grp-rgb), 0.34) !important;
+  background: rgba(var(--zzz-grp-rgb), 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-zzz-group][data-zzz-group-kind="cell"]::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background: rgb(var(--zzz-grp-rgb));
+  box-shadow: 0 0 8px rgba(var(--zzz-grp-rgb), 0.72);
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-zzz-group][data-zzz-group-kind="cell"]:hover {
+  border-color: rgba(var(--zzz-grp-rgb), 0.62) !important;
+  background: rgba(var(--zzz-grp-rgb), 0.19) !important;
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-zzz-group][data-zzz-group-kind="option"] {
+  position: relative;
+  padding-left: 24px !important;
+  border-radius: 8px;
+  margin: 2px 0;
+  transition: background-color 0.14s ease;
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-zzz-group][data-zzz-group-kind="option"]::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background: rgb(var(--zzz-grp-rgb));
+  box-shadow: 0 0 7px rgba(var(--zzz-grp-rgb), 0.58);
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-zzz-group][data-zzz-group-kind="option"]:is([data-highlighted], [data-selected="true"], :hover) {
+  background: rgba(var(--zzz-grp-rgb), 0.16) !important;
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"])[data-zzz-route="pricing"] aside [data-zzz-group][data-zzz-group-kind="filter"][aria-pressed="true"] {
+  border-color: rgba(var(--zzz-grp-rgb), 0.65);
+  background: rgba(var(--zzz-grp-rgb), 0.18);
+  box-shadow: 0 0 0 1px rgba(var(--zzz-grp-rgb), 0.22);
+}
+
+/* /keys 与 /dashboard 控制台卡片与表格低密度呼吸感 */
+html[data-zzz-skin]:not([data-zzz-skin="native"]):is([data-zzz-route="keys"], [data-zzz-route="dashboard"]) [data-slot="table-container"] {
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]):is([data-zzz-route="keys"], [data-zzz-route="dashboard"]) tbody td {
+  padding-top: 0.78rem;
+  padding-bottom: 0.78rem;
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"])[data-zzz-route="dashboard"] [data-slot="card"] {
+  border-radius: 1rem;
+}
+
+@media (max-width: 768px) {
+  html[data-zzz-route="keys"] [data-slot="sidebar-inset"] main {
+    padding-top: 6.2rem;
+  }
+  #zzz-keys-endpoints {
+    padding: 0 0.75rem;
+  }
+  .zzz-ep-pricing {
+    display: none;
+  }
 }
 
 /* 非首页公开页顶部标题/副标题增强与壁纸人物高光的分离度 */

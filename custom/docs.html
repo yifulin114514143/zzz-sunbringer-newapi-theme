@@ -28,7 +28,7 @@
       el.style.colorScheme = mode;
     })();
   </script>
-  <link rel="stylesheet" href="/custom/zzz-skin.css?v=20261212c">
+  <link rel="stylesheet" href="/custom/zzz-skin.css?v=20261212f">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -690,7 +690,7 @@ for chunk in stream:
             <tr>
               <td><span class="pill">极速日常 / 翻译</span></td>
               <td><code>hunyuan-4-flash-free</code> · <code>deepseek-v4.1-flash</code> · <code>glm-5.3-flash</code></td>
-              <td>限时免费或极低官方定价，首字快，适合翻译与高频日常问答</td>
+              <td>限时免费或轻量低倍率档，首字快，适合翻译与高频日常问答</td>
             </tr>
             <tr>
               <td><span class="pill">均衡全能</span></td>
@@ -701,6 +701,11 @@ for chunk in stream:
               <td><span class="pill">深度推理 / 代码</span></td>
               <td><code>deepseek-v4-pro</code> · <code>glm-5.4</code> · <code>kimi-k3.1-pro</code> · <code>step-5</code></td>
               <td>旗舰级推理与工程能力，支持按官方档位切换思考深度（<code>off/low/high/xhigh/max</code>）</td>
+            </tr>
+            <tr>
+              <td><span class="pill">按分组隔离密钥</span></td>
+              <td><code>default</code> · <code>deepseek</code> · <code>glm</code> · <code>kimi</code> · <code>minimax</code> · <code>hunyuan</code> · <code>lite</code> · <code>routing</code></td>
+              <td>全部 <code>1x</code> 透明倍率；创建 API 密钥时按分组选择，客户端拉取模型列表更纯净（日常翻译推荐绑 <code>lite</code> 组防误切高价模型）</td>
             </tr>
           </tbody>
         </table>
@@ -738,7 +743,7 @@ for chunk in stream:
     </main>
   </div>
 
-  <script defer src="/custom/zzz-switcher.js?v=20261212c"></script>
+  <script defer src="/custom/zzz-switcher.js?v=20261212f"></script>
   <script>
     (function () {
       "use strict";
