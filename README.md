@@ -12,10 +12,10 @@
 - **三页一体定制化（`home.html` / `about.html` / `docs.html`）**：
   - `custom/home.html`（独立满屏首页）与 `custom/about.html`（关于中转站）嵌入 New API 沙箱 `iframe` 时透明复用父层 4K 壁纸并经 `postMessage` 实时同步皮肤、亮暗 `color-scheme`、纯享模式、`/api/status` 与剪贴板复制；`sunbringer-starlight` / `sunbringer-amber` 下首页桌面端自动左对齐给右侧人物留白。
   - `custom/docs.html`（独立中文接入文档）共享本地外观与明暗设置，内置 `Cherry Studio` / `Cursor` / `ChatBox` / `Claude Code` / `沉浸式翻译` / `Python & curl` 配置速查与一键复制。
-- **全站页面精细化覆写（v3）**：
-  - API 密钥页（`/keys`）新增与 React `#root` 物理隔离的顶部**快捷 API 端点复制条**（自动读取 `/api/status` 的 `api_info`，悬停显示客户端提示、点击一键复制、滚动与打开抽屉时自动隐身零遮挡）；
-  - 全站多分组语义色胶囊与下拉美化（`default`/`deepseek`/`glm`/`kimi`/`minimax`/`hunyuan`/`lite`/`routing`/`vip` 各自匹配柔和主题色与发光小圆点，纯 `data-*` 属性标注不侵入 React DOM）；
-  - 模型广场（`/pricing`）精修斜向玻璃卡片、降噪压淡 `0` 计数筛选与无实时数据占位行、防底栏数值重叠；排行榜（`/rankings`）升级悬浮磨砂分段胶囊、单列稀疏收敛与柔化图表；认证页（`/sign-in` / `/sign-up`）补对角 L 型角标与 Turnstile `65px` 居中防抖占位；控制台（`/keys` / `/dashboard`）统一低密度表格与卡片呼吸感；侧边栏当前项加 `2.5px` 发光竖条、全站启用 `tabular-nums` 等宽数字与主题色滚动条。
+- **全站页面精细化覆写（v3.1）**：
+  - 数据看板（`/dashboard/*`）与全站数据表外框统一覆盖 `165deg` 挽昼单层磨砂玻璃背板（防止嵌套双层 blur 与框中框），图表悬浮提示与切换胶囊柔和收敛；
+  - 根治侧边栏边缘 `SidebarRail` 全高焦点框闪烁与误触遮挡，消除鼠标点击触发的刺眼焦点矩形框，同时保留键盘无障碍 `:focus-visible` 主题柔光；
+  - 模型广场（`/pricing`）精修斜向玻璃卡片、多分组语义色筛选胶囊、降噪压淡 `0` 计数筛选与无实时数据占位行、防底栏数值重叠；排行榜（`/rankings`）与认证页（`/sign-in` / `/sign-up`）同步适配；侧边栏当前项加 `2.5px` 发光竖条、全站启用 `tabular-nums` 等宽数字与主题色滚动条。
 - **适配 `v1.x` 的静态缓存优化**：`^/(static|assets)/` 强缓存 `7d immutable`，`/custom/bg/` 缓存 30 天，`/custom/*.html` 精准短缓存 `5m` 方便随时更新文案。
 
 ## 收录壁纸清单（全原生 4K `3840×2160` WebP）

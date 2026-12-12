@@ -1,5 +1,5 @@
 /* ==========================================================================
- * zzz-sunbringer-newapi-theme (v3) · 外观切换器、4K 预加载、分组语义着色与快捷端点条
+ * zzz-sunbringer-newapi-theme (v3.1) · 外观切换器、4K 预加载、分组轻润色与双 iframe 桥接
  * ========================================================================== */
 (function () {
   "use strict";
@@ -125,19 +125,15 @@
             systemName: j.data.system_name || "Sunbringer API",
             registerEnabled: !!j.data.register_enabled,
             docsLink: j.data.docs_link || "/custom/docs.html",
-            apiInfoEnabled: j.data.api_info_enabled !== false,
-            apiInfo: Array.isArray(j.data.api_info) ? j.data.api_info : [],
           };
         } else {
-          cachedStatus = { online: false, version: "", systemName: "Sunbringer API", registerEnabled: true, docsLink: "/custom/docs.html", apiInfoEnabled: true, apiInfo: [] };
+          cachedStatus = { online: false, version: "", systemName: "Sunbringer API", registerEnabled: true, docsLink: "/custom/docs.html" };
         }
         syncCustomIframes();
-        renderKeysEndpointBar();
       })
       .catch(function () {
-        cachedStatus = { online: false, version: "", systemName: "Sunbringer API", registerEnabled: true, docsLink: "/custom/docs.html", apiInfoEnabled: true, apiInfo: [] };
+        cachedStatus = { online: false, version: "", systemName: "Sunbringer API", registerEnabled: true, docsLink: "/custom/docs.html" };
         syncCustomIframes();
-        renderKeysEndpointBar();
       })
       .finally(function () {
         statusFetching = false;
@@ -184,57 +180,20 @@
     return m ? m[1].toLowerCase() : "";
   }
 
+  /* 轻量标注分组筛选胶囊（仅写 data 属性，不改动原生 GroupBadge 胶囊，杜绝双框双圆点） */
   function annotateGroups() {
     var route = docEl.dataset.zzzRoute || "";
-    var openPopup = document.querySelector('[data-slot="select-content"], [data-slot="popover-content"], [data-slot="combobox-content"], [role="listbox"]');
-    if (route !== "keys" && route !== "pricing" && !openPopup) return;
-
-    // 1. /keys 表格中的分组徽章单元格
-    if (route === "keys") {
-      document.querySelectorAll("tbody td").forEach(function (td) {
-        var txt = (td.textContent || "").replace(/\s+/g, " ").trim();
-        if (!txt || txt.length > 48 || !/\d+(?:\.\d+)?x\b/i.test(txt)) return;
-        var g = matchGroupId(txt);
-        if (!g) return;
-        var pill = td.querySelector('[tabindex="0"], [data-slot="badge"], button') || td.firstElementChild;
-        if (pill && pill.dataset.zzzGroup !== g) {
-          pill.dataset.zzzGroup = g;
-          pill.dataset.zzzGroupKind = "cell";
-        }
-      });
-    }
-
-    // 2. 分组选择下拉项（创建/编辑 Key 或模型广场分组筛选下拉）
-    if (openPopup) {
-      document.querySelectorAll('[role="option"], [data-slot="select-item"], [data-slot="combobox-item"]').forEach(function (item) {
-        var txt = (item.textContent || "").replace(/\s+/g, " ").trim();
-        var g = matchGroupId(txt);
-        if (g) {
-          if (item.dataset.zzzGroup !== g) {
-            item.dataset.zzzGroup = g;
-            item.dataset.zzzGroupKind = "option";
-          }
-        } else if (item.dataset.zzzGroup) {
-          delete item.dataset.zzzGroup;
-          delete item.dataset.zzzGroupKind;
-        }
-      });
-    }
-
-    // 3. /pricing 左侧筛选栏与卡片中的分组胶囊
-    if (route === "pricing") {
-      var aside = document.querySelector("aside.bg-card");
-      if (aside) {
-        aside.querySelectorAll("button").forEach(function (btn) {
-          var txt = (btn.textContent || "").replace(/\s+/g, " ").trim();
-          var g = matchGroupId(txt);
-          if (g && btn.dataset.zzzGroup !== g) {
-            btn.dataset.zzzGroup = g;
-            btn.dataset.zzzGroupKind = "filter";
-          }
-        });
+    if (route !== "pricing") return;
+    var aside = document.querySelector("aside.bg-card");
+    if (!aside) return;
+    aside.querySelectorAll("button").forEach(function (btn) {
+      var txt = (btn.textContent || "").replace(/\s+/g, " ").trim();
+      var g = matchGroupId(txt);
+      if (g && btn.dataset.zzzGroup !== g) {
+        btn.dataset.zzzGroup = g;
+        btn.dataset.zzzGroupKind = "filter";
       }
-    }
+    });
   }
 
   /* 模型广场轻量 DOM 降噪标记（仅加 data 属性，不增删 React 节点） */
@@ -302,15 +261,8 @@
 
     if (route === "pricing") {
       annotatePricingNoise();
+      annotateGroups();
     }
-
-    if (route === "keys") {
-      ensureSiteData();
-      mountKeysEndpointBar();
-      positionKeysEndpointBar();
-    }
-
-    annotateGroups();
 
     // 检测到弹窗或右侧抽屉打开时自动收起外观面板，彻底避免遮挡
     if (panelEl && !panelEl.hidden) {
@@ -318,140 +270,6 @@
         setOpen(false);
       }
     }
-  }
-
-  /* /keys 专属 API 端点快捷复制条（独立挂载于 body，与 React #root 物理隔离） */
-  var keysBarEl = null;
-  var keysBarRenderedSig = "";
-  var keysBarRO = null;
-  var keysBarObservedInset = null;
-
-  function getEndpointItems() {
-    var origin = window.location.origin.replace(/\/$/, "");
-    var raw = cachedStatus && Array.isArray(cachedStatus.apiInfo) && cachedStatus.apiInfo.length
-      ? cachedStatus.apiInfo
-      : [
-          { route: "OpenAI 兼容", url: origin + "/v1", description: "DSH / Cursor / ChatBox / Python SDK", color: "blue" },
-          { route: "根域名地址", url: origin, description: "Cherry Studio / Claude Code 自动补 /v1", color: "green" },
-        ];
-    return raw.filter(function (it) { return it && it.url; }).slice(0, 3);
-  }
-
-  function renderKeysEndpointBar() {
-    if (!keysBarEl) return;
-    var items = getEndpointItems();
-    var sig = JSON.stringify(items);
-    if (sig === keysBarRenderedSig) return;
-    keysBarRenderedSig = sig;
-
-    keysBarEl.innerHTML = "";
-    var inner = document.createElement("div");
-    inner.className = "zzz-ep-inner";
-
-    var label = document.createElement("span");
-    label.className = "zzz-ep-heading";
-    label.textContent = "API 端点";
-    inner.appendChild(label);
-
-    var chips = document.createElement("div");
-    chips.className = "zzz-ep-chips";
-
-    items.forEach(function (it) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "zzz-ep-chip";
-      btn.dataset.epTone = (it.color || "blue").toLowerCase();
-      btn.title = (it.description ? it.description + " · " : "") + "点击复制 " + it.url;
-
-      var tag = document.createElement("span");
-      tag.className = "zzz-ep-tag";
-      tag.textContent = (it.route || "默认").replace(/（.*?）|\(.*?\)/g, "").trim() || "端点";
-
-      var sep = document.createElement("span");
-      sep.className = "zzz-ep-sep";
-      sep.setAttribute("aria-hidden", "true");
-
-      var urlEl = document.createElement("code");
-      urlEl.className = "zzz-ep-url";
-      urlEl.textContent = it.url;
-
-      var ico = document.createElement("span");
-      ico.className = "zzz-ep-copy";
-      ico.innerHTML =
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
-
-      btn.appendChild(tag);
-      btn.appendChild(sep);
-      btn.appendChild(urlEl);
-      btn.appendChild(ico);
-
-      var timer = null;
-      btn.addEventListener("click", function () {
-        copyText(it.url).then(function (ok) {
-          if (!ok) return;
-          btn.dataset.copied = "1";
-          if (timer) clearTimeout(timer);
-          timer = setTimeout(function () {
-            delete btn.dataset.copied;
-          }, 1500);
-        });
-      });
-      chips.appendChild(btn);
-    });
-
-    inner.appendChild(chips);
-
-    var guideLink = document.createElement("a");
-    guideLink.className = "zzz-ep-pricing";
-    guideLink.href = "/pricing";
-    guideLink.textContent = "分组与价格 →";
-    inner.appendChild(guideLink);
-
-    keysBarEl.appendChild(inner);
-  }
-
-  function positionKeysEndpointBar() {
-    if (!keysBarEl || docEl.dataset.zzzRoute !== "keys") return;
-    var inset = document.querySelector('[data-slot="sidebar-inset"]') || document.querySelector("main");
-    var header = document.querySelector("header.sticky");
-    if (!inset) return;
-    if (keysBarRO && inset !== keysBarObservedInset) {
-      try {
-        keysBarRO.disconnect();
-        keysBarRO.observe(inset);
-        keysBarObservedInset = inset;
-      } catch (e) {}
-    }
-    var rect = inset.getBoundingClientRect();
-    var topPx = header ? Math.max(0, Math.round(header.getBoundingClientRect().bottom)) + 10 : 66;
-    keysBarEl.style.left = Math.round(rect.left) + "px";
-    keysBarEl.style.width = Math.round(rect.width) + "px";
-    keysBarEl.style.top = topPx + "px";
-  }
-
-  function mountKeysEndpointBar() {
-    if (keysBarEl || !document.body) return;
-    var bar = document.createElement("aside");
-    bar.id = "zzz-keys-endpoints";
-    bar.setAttribute("aria-label", "快捷 API 端点复制条");
-    document.body.appendChild(bar);
-    keysBarEl = bar;
-    if (typeof ResizeObserver !== "undefined") {
-      keysBarRO = new ResizeObserver(positionKeysEndpointBar);
-    }
-    renderKeysEndpointBar();
-    positionKeysEndpointBar();
-
-    window.addEventListener("resize", positionKeysEndpointBar, { passive: true });
-    window.addEventListener("scroll", function () {
-      if (!keysBarEl || docEl.dataset.zzzRoute !== "keys") return;
-      if (window.scrollY > 48) {
-        keysBarEl.dataset.scrolled = "1";
-      } else {
-        delete keysBarEl.dataset.scrolled;
-      }
-    }, { passive: true });
   }
 
   function setPureMode(next) {
