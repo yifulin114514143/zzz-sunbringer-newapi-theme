@@ -1,8 +1,83 @@
 /* ==========================================================================
- * zzz-sunbringer-newapi-theme (v3.1) · 外观切换器、4K 预加载、分组轻润色与双 iframe 桥接
+ * zzz-sunbringer-newapi-theme (v3.2) · 外观切换器、4K 预加载、行内一键切分组与双 iframe 桥接
  * ========================================================================== */
 (function () {
   "use strict";
+
+  /* 轻量只读 XHR 旁听器：仅内存缓存同源鉴权头、当前密钥列表与可用分组，不写磁盘、不改原请求 */
+  var apiState = {
+    authHeader: "",
+    tokens: [],
+    groups: null,
+    lastTokenFetchAt: 0,
+  };
+
+  function captureAuthHeader(url, name, value) {
+    if (!url || !name || !value) return;
+    if (String(name).toLowerCase() !== "authorization") return;
+    var u = String(url);
+    if (u.indexOf("/api/") === 0 || u.indexOf(window.location.origin + "/api/") === 0) {
+      if (String(value).indexOf("Bearer ") === 0) apiState.authHeader = String(value);
+    }
+  }
+
+  function handleApiResponse(url, text) {
+    if (!url || !text) return;
+    var u = String(url);
+    if (u.indexOf(window.location.origin) === 0) u = u.slice(window.location.origin.length);
+    if (/^\/api\/token\/(?:\?|$)|^\/api\/token\/search\?/.test(u)) {
+      try {
+        var j = JSON.parse(text);
+        if (j && j.success && j.data) {
+          var list = Array.isArray(j.data.items) ? j.data.items : Array.isArray(j.data) ? j.data : null;
+          if (list) {
+            apiState.tokens = list;
+            apiState.lastTokenFetchAt = Date.now();
+          }
+        }
+      } catch (e) {}
+    } else if (/^\/api\/user\/self\/groups(?:\?|$)/.test(u)) {
+      try {
+        var g = JSON.parse(text);
+        if (g && g.success && g.data && typeof g.data === "object") {
+          apiState.groups = g.data;
+        }
+      } catch (e) {}
+    }
+  }
+
+  (function installApiTap() {
+    try {
+      var XHR = window.XMLHttpRequest;
+      if (XHR && XHR.prototype && !XHR.prototype.__zzzTapped) {
+        XHR.prototype.__zzzTapped = true;
+        var origOpen = XHR.prototype.open;
+        var origSetHeader = XHR.prototype.setRequestHeader;
+        var origSend = XHR.prototype.send;
+
+        XHR.prototype.open = function (method, url) {
+          this.__zzzMethod = String(method || "GET").toUpperCase();
+          this.__zzzUrl = String(url || "");
+          return origOpen.apply(this, arguments);
+        };
+        XHR.prototype.setRequestHeader = function (name, value) {
+          captureAuthHeader(this.__zzzUrl, name, value);
+          return origSetHeader.apply(this, arguments);
+        };
+        XHR.prototype.send = function () {
+          var self = this;
+          if (self.__zzzMethod === "GET" && self.__zzzUrl && self.__zzzUrl.indexOf("/api/") !== -1) {
+            self.addEventListener("load", function () {
+              if (self.status === 200 && typeof self.responseText === "string") {
+                handleApiResponse(self.__zzzUrl, self.responseText);
+              }
+            });
+          }
+          return origSend.apply(this, arguments);
+        };
+      }
+    } catch (e) {}
+  })();
 
   var KEYS = {
     skin: "sunbringer:zzz:skin",
@@ -264,12 +339,391 @@
       annotateGroups();
     }
 
+    if (route === "keys") {
+      annotateKeysGroupCells();
+    } else if (groupMenuEl && !groupMenuEl.hidden) {
+      closeGroupMenu();
+    }
+
     // 检测到弹窗或右侧抽屉打开时自动收起外观面板，彻底避免遮挡
     if (panelEl && !panelEl.hidden) {
       if (document.querySelector('[data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="drawer-content"]')) {
         setOpen(false);
       }
     }
+  }
+
+  /* /keys 表格行内一键切分组（零修改 React 单元格 DOM，弹窗独立挂在 body） */
+  var GROUP_COLORS = {
+    lite: "#34d399",
+    hunyuan: "#3b82f6",
+    glm: "#a78bfa",
+    minimax: "#f472b6",
+    kimi: "#2dd4bf",
+    deepseek: "#60a5fa",
+    default: "#38bdf8",
+    routing: "#fbbf24",
+    vip: "#f59e0b",
+  };
+
+  var groupMenuEl = null;
+  var groupToastEl = null;
+  var groupToastTimer = null;
+  var activeGroupCtx = null;
+
+  function showToast(msg, isError) {
+    if (!document.body) return;
+    if (!groupToastEl) {
+      groupToastEl = document.createElement("div");
+      groupToastEl.id = "zzz-toast";
+      groupToastEl.setAttribute("role", "status");
+      groupToastEl.setAttribute("aria-live", "polite");
+      document.body.appendChild(groupToastEl);
+    }
+    groupToastEl.textContent = msg;
+    groupToastEl.dataset.tone = isError ? "error" : "ok";
+    groupToastEl.dataset.show = "1";
+    if (groupToastTimer) clearTimeout(groupToastTimer);
+    groupToastTimer = setTimeout(function () {
+      if (groupToastEl) delete groupToastEl.dataset.show;
+    }, 2600);
+  }
+
+  function findKeysTableColumns(table) {
+    var groupIdx = -1;
+    var nameIdx = -1;
+    var ths = table.querySelectorAll("thead tr th");
+    for (var i = 0; i < ths.length; i++) {
+      var txt = (ths[i].textContent || "").trim().toLowerCase();
+      if (txt === "分组" || txt === "group") groupIdx = i;
+      if (txt === "名称" || txt === "name") nameIdx = i;
+    }
+    return { groupIdx: groupIdx, nameIdx: nameIdx };
+  }
+
+  function annotateKeysGroupCells() {
+    var tables = document.querySelectorAll("main table");
+    for (var t = 0; t < tables.length; t++) {
+      var cols = findKeysTableColumns(tables[t]);
+      if (cols.groupIdx === -1) continue;
+      var rows = tables[t].querySelectorAll("tbody tr");
+      for (var r = 0; r < rows.length; r++) {
+        var cells = rows[r].children;
+        if (cols.groupIdx >= cells.length) continue;
+        var td = cells[cols.groupIdx];
+        if (!td || td.dataset.zzzGroupSwitch === "1") continue;
+        if (td.getAttribute("colspan")) continue;
+        td.dataset.zzzGroupSwitch = "1";
+        td.title = "点击直接切换此密钥的分组";
+      }
+    }
+  }
+
+  function resolveTokenForRow(tr, table) {
+    var rows = Array.prototype.slice.call(table.querySelectorAll("tbody tr"));
+    var rowIdx = rows.indexOf(tr);
+    var cols = findKeysTableColumns(table);
+    var rowName = cols.nameIdx !== -1 && tr.children[cols.nameIdx]
+      ? (tr.children[cols.nameIdx].textContent || "").trim()
+      : "";
+
+    var list = apiState.tokens || [];
+    if (rowIdx >= 0 && rowIdx < list.length) {
+      var byIdx = list[rowIdx];
+      if (!rowName || (byIdx && String(byIdx.name || "").trim() === rowName)) {
+        return byIdx;
+      }
+    }
+    if (rowName) {
+      var matches = list.filter(function (it) { return it && String(it.name || "").trim() === rowName; });
+      if (matches.length === 1) return matches[0];
+    }
+    return rowIdx >= 0 && rowIdx < list.length ? list[rowIdx] : null;
+  }
+
+  function apiFetchJson(url, opts) {
+    var headers = Object.assign({ "Accept": "application/json" }, (opts && opts.headers) || {});
+    if (apiState.authHeader) headers["Authorization"] = apiState.authHeader;
+    return fetch(url, Object.assign({ credentials: "include" }, opts || {}, { headers: headers }))
+      .then(function (resp) {
+        return resp.json().catch(function () { return { success: false, message: "HTTP " + resp.status }; })
+          .then(function (data) { return { status: resp.status, data: data }; });
+      });
+  }
+
+  function ensureGroupsAndTokens() {
+    var tasks = [];
+    if (!apiState.groups) {
+      tasks.push(
+        apiFetchJson("/api/user/self/groups").then(function (res) {
+          if (res.status === 200 && res.data && res.data.success && res.data.data) {
+            apiState.groups = res.data.data;
+          }
+        })
+      );
+    }
+    if (!apiState.tokens || !apiState.tokens.length) {
+      tasks.push(
+        apiFetchJson("/api/token/?p=1&size=100").then(function (res) {
+          if (res.status === 200 && res.data && res.data.success && res.data.data) {
+            var list = Array.isArray(res.data.data.items) ? res.data.data.items : Array.isArray(res.data.data) ? res.data.data : [];
+            apiState.tokens = list;
+            apiState.lastTokenFetchAt = Date.now();
+          }
+        })
+      );
+    }
+    return Promise.all(tasks);
+  }
+
+  function formatRatio(val) {
+    var n = Number(val);
+    if (!isFinite(n)) return "1x";
+    return (Math.round(n * 100) / 100) + "x";
+  }
+
+  function closeGroupMenu() {
+    if (groupMenuEl) groupMenuEl.hidden = true;
+    activeGroupCtx = null;
+  }
+
+  function ensureGroupMenu() {
+    if (groupMenuEl || !document.body) return groupMenuEl;
+    var el = document.createElement("div");
+    el.id = "zzz-group-menu";
+    el.hidden = true;
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "快捷切换 API 密钥分组");
+    el.innerHTML =
+      '<div class="zzz-gm-search-wrap">' +
+      '<svg class="zzz-gm-search-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>' +
+      '<input class="zzz-gm-search" type="search" placeholder="搜索分组或说明..." autocomplete="off">' +
+      '</div>' +
+      '<div class="zzz-gm-list" role="listbox"></div>';
+
+    var input = el.querySelector(".zzz-gm-search");
+    input.addEventListener("input", function () {
+      renderGroupMenuList(input.value || "");
+    });
+    el.addEventListener("click", function (ev) { ev.stopPropagation(); });
+    document.body.appendChild(el);
+    groupMenuEl = el;
+    return el;
+  }
+
+  function renderGroupMenuList(keyword) {
+    if (!groupMenuEl || !activeGroupCtx) return;
+    var listEl = groupMenuEl.querySelector(".zzz-gm-list");
+    var groupsMap = apiState.groups || {};
+    var kw = String(keyword || "").trim().toLowerCase();
+    var currentGroup = String(activeGroupCtx.token.group || "").trim();
+
+    var entries = Object.keys(groupsMap).map(function (key) {
+      var info = groupsMap[key] || {};
+      var ratio = typeof info.ratio === "number" ? info.ratio : parseFloat(info.ratio);
+      if (!isFinite(ratio)) ratio = 1;
+      return { id: key, desc: String(info.desc || ""), ratio: ratio };
+    });
+
+    entries.sort(function (a, b) {
+      if (a.ratio !== b.ratio) return a.ratio - b.ratio;
+      if (a.id === "default") return -1;
+      if (b.id === "default") return 1;
+      return a.id.localeCompare(b.id);
+    });
+
+    if (kw) {
+      entries = entries.filter(function (it) {
+        return it.id.toLowerCase().indexOf(kw) !== -1 || it.desc.toLowerCase().indexOf(kw) !== -1;
+      });
+    }
+
+    listEl.innerHTML = "";
+    if (!entries.length) {
+      var empty = document.createElement("div");
+      empty.className = "zzz-gm-empty";
+      empty.textContent = "未找到匹配分组";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    entries.forEach(function (it) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zzz-gm-item";
+      btn.setAttribute("role", "option");
+      var isCurrent = it.id === currentGroup;
+      btn.setAttribute("aria-selected", isCurrent ? "true" : "false");
+
+      var tone = it.ratio < 1 ? "discount" : it.ratio > 1 ? "premium" : "base";
+      var dotColor = GROUP_COLORS[it.id] || "var(--zzz-accent, #5ec8e5)";
+
+      var left = document.createElement("span");
+      left.className = "zzz-gm-left";
+
+      var dot = document.createElement("span");
+      dot.className = "zzz-gm-dot";
+      dot.style.backgroundColor = dotColor;
+      dot.style.boxShadow = "0 0 8px " + dotColor;
+
+      var textWrap = document.createElement("span");
+      textWrap.className = "zzz-gm-text";
+      var nameEl = document.createElement("span");
+      nameEl.className = "zzz-gm-name";
+      nameEl.textContent = it.id;
+      textWrap.appendChild(nameEl);
+      if (it.desc) {
+        var descEl = document.createElement("span");
+        descEl.className = "zzz-gm-desc";
+        descEl.textContent = it.desc;
+        textWrap.appendChild(descEl);
+      }
+
+      left.appendChild(dot);
+      left.appendChild(textWrap);
+
+      var right = document.createElement("span");
+      right.className = "zzz-gm-right";
+      var ratioEl = document.createElement("span");
+      ratioEl.className = "zzz-gm-ratio";
+      ratioEl.dataset.tone = tone;
+      ratioEl.textContent = formatRatio(it.ratio) + " 倍率";
+      right.appendChild(ratioEl);
+
+      if (isCurrent) {
+        var chk = document.createElement("span");
+        chk.className = "zzz-gm-check";
+        chk.innerHTML =
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+        right.appendChild(chk);
+      }
+
+      btn.appendChild(left);
+      btn.appendChild(right);
+      btn.addEventListener("click", function () {
+        switchTokenGroup(activeGroupCtx.token, activeGroupCtx.td, it);
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  function positionGroupMenu(anchorEl) {
+    if (!groupMenuEl || !anchorEl) return;
+    var rect = anchorEl.getBoundingClientRect();
+    var menuW = Math.min(316, window.innerWidth - 20);
+    var left = Math.max(10, Math.min(rect.left, window.innerWidth - menuW - 10));
+    var spaceBelow = window.innerHeight - rect.bottom - 12;
+    var spaceAbove = rect.top - 12;
+    groupMenuEl.style.width = menuW + "px";
+    groupMenuEl.style.left = Math.round(left) + "px";
+
+    if (spaceBelow >= 260 || spaceBelow >= spaceAbove) {
+      groupMenuEl.style.top = Math.round(rect.bottom + 6) + "px";
+      groupMenuEl.style.bottom = "auto";
+      groupMenuEl.style.maxHeight = Math.max(200, Math.min(380, Math.round(spaceBelow))) + "px";
+    } else {
+      groupMenuEl.style.top = "auto";
+      groupMenuEl.style.bottom = Math.round(window.innerHeight - rect.top + 6) + "px";
+      groupMenuEl.style.maxHeight = Math.max(200, Math.min(380, Math.round(spaceAbove))) + "px";
+    }
+  }
+
+  function triggerReactTableRefresh(prevFetchAt) {
+    try {
+      window.dispatchEvent(new Event("focus"));
+      setTimeout(function () {
+        try { document.dispatchEvent(new Event("visibilitychange")); } catch (e) {}
+      }, 60);
+    } catch (e) {}
+    setTimeout(function () {
+      if (apiState.lastTokenFetchAt <= prevFetchAt && docEl.dataset.zzzRoute === "keys") {
+        window.location.reload();
+      }
+    }, 650);
+  }
+
+  function switchTokenGroup(token, td, target) {
+    if (!token || !target) return;
+    if (String(token.group || "").trim() === target.id) {
+      closeGroupMenu();
+      return;
+    }
+    if (!apiState.authHeader) {
+      closeGroupMenu();
+      showToast("会话尚未就绪，请刷新页面后再试", true);
+      return;
+    }
+    closeGroupMenu();
+    if (td) td.dataset.zzzSwitching = "1";
+
+    apiFetchJson("/api/token/" + token.id)
+      .then(function (detailRes) {
+        var src = (detailRes.status === 200 && detailRes.data && detailRes.data.success && detailRes.data.data)
+          ? detailRes.data.data
+          : token;
+        var payload = {
+          id: src.id,
+          name: src.name || "",
+          remain_quota: Number(src.remain_quota || 0),
+          expired_time: typeof src.expired_time === "number" ? src.expired_time : -1,
+          unlimited_quota: !!src.unlimited_quota,
+          model_limits_enabled: !!src.model_limits_enabled,
+          model_limits: String(src.model_limits || ""),
+          allow_ips: String(src.allow_ips || ""),
+          allow_user_quota_query: !!src.allow_user_quota_query,
+          group: target.id,
+          auto_groups: [],
+          cross_group_retry: false,
+        };
+        return apiFetchJson("/api/token/", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      })
+      .then(function (res) {
+        if (td) delete td.dataset.zzzSwitching;
+        if (res.status === 200 && res.data && res.data.success) {
+          var prevAt = apiState.lastTokenFetchAt;
+          showToast("已将「" + (token.name || ("#" + token.id)) + "」切换至 " + target.id + "（" + formatRatio(target.ratio) + "）", false);
+          triggerReactTableRefresh(prevAt);
+        } else if (res.status === 401) {
+          showToast("登录凭据已更新，请刷新页面后重试", true);
+        } else {
+          showToast("切换分组失败：" + ((res.data && res.data.message) || "请稍后再试"), true);
+        }
+      })
+      .catch(function () {
+        if (td) delete td.dataset.zzzSwitching;
+        showToast("网络异常，切换分组失败", true);
+      });
+  }
+
+  function openGroupMenuForCell(td) {
+    if (!td || td.dataset.zzzSwitching === "1") return;
+    var tr = td.closest("tr");
+    var table = td.closest("table");
+    if (!tr || !table) return;
+
+    ensureGroupsAndTokens().then(function () {
+      var token = resolveTokenForRow(tr, table);
+      if (!token) {
+        showToast("暂未读取到密钥信息，请刷新页面或点右侧编辑按钮切换", true);
+        return;
+      }
+      if (!apiState.groups || !Object.keys(apiState.groups).length) {
+        showToast("暂未获取到可用分组列表", true);
+        return;
+      }
+      var menu = ensureGroupMenu();
+      activeGroupCtx = { token: token, td: td };
+      var input = menu.querySelector(".zzz-gm-search");
+      if (input) input.value = "";
+      renderGroupMenuList("");
+      menu.hidden = false;
+      positionGroupMenu(td);
+      if (input) setTimeout(function () { try { input.focus(); } catch (e) {} }, 10);
+    });
   }
 
   function setPureMode(next) {
@@ -479,6 +933,21 @@
     });
 
     document.addEventListener("click", function (ev) {
+      if (docEl.dataset.zzzRoute === "keys") {
+        var groupTd = ev.target && ev.target.closest ? ev.target.closest('td[data-zzz-group-switch="1"]') : null;
+        if (groupTd) {
+          ev.stopPropagation();
+          if (groupMenuEl && !groupMenuEl.hidden && activeGroupCtx && activeGroupCtx.td === groupTd) {
+            closeGroupMenu();
+          } else {
+            openGroupMenuForCell(groupTd);
+          }
+          return;
+        }
+      }
+      if (groupMenuEl && !groupMenuEl.hidden && !groupMenuEl.contains(ev.target)) {
+        closeGroupMenu();
+      }
       if (!panel.hidden && !root.contains(ev.target)) {
         setOpen(false);
       } else if (pureMode && !root.contains(ev.target)) {
@@ -486,9 +955,15 @@
       }
     });
 
+    window.addEventListener("resize", function () {
+      if (groupMenuEl && !groupMenuEl.hidden) closeGroupMenu();
+    }, { passive: true });
+
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") {
-        if (!panel.hidden) {
+        if (groupMenuEl && !groupMenuEl.hidden) {
+          closeGroupMenu();
+        } else if (!panel.hidden) {
           setOpen(false);
           toggle.focus();
         } else if (pureMode) {

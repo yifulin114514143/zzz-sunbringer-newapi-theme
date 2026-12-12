@@ -12,9 +12,10 @@
 - **三页一体定制化（`home.html` / `about.html` / `docs.html`）**：
   - `custom/home.html`（独立满屏首页）与 `custom/about.html`（关于中转站）嵌入 New API 沙箱 `iframe` 时透明复用父层 4K 壁纸并经 `postMessage` 实时同步皮肤、亮暗 `color-scheme`、纯享模式、`/api/status` 与剪贴板复制；`sunbringer-starlight` / `sunbringer-amber` 下首页桌面端自动左对齐给右侧人物留白。
   - `custom/docs.html`（独立中文接入文档）共享本地外观与明暗设置，内置 `Cherry Studio` / `Cursor` / `ChatBox` / `Claude Code` / `沉浸式翻译` / `Python & curl` 配置速查与一键复制。
-- **全站页面精细化覆写（v3.1）**：
+- **全站页面精细化覆写（v3.2）**：
+  - API 密钥页（`/keys`）支持**行内点击分组列直接为同一把 `sk-` 实时切换分组**（独立磨砂悬浮菜单 + 实时搜索 + 语义色圆点 + 阶梯倍率芯片，零修改 React 单元格 DOM，切换后自动触发原位无刷新同步）；
   - 数据看板（`/dashboard/*`）与全站数据表外框统一覆盖 `165deg` 挽昼单层磨砂玻璃背板（防止嵌套双层 blur 与框中框），图表悬浮提示与切换胶囊柔和收敛；
-  - 根治侧边栏边缘 `SidebarRail` 全高焦点框闪烁与误触遮挡，消除鼠标点击触发的刺眼焦点矩形框，同时保留键盘无障碍 `:focus-visible` 主题柔光；
+  - 根治侧边栏边缘 `SidebarRail` 全高焦点框闪烁与误触遮挡，消除鼠标点击触发的刺眼焦点矩形框，同时保留键盘无障碍 `:focus-visible` 主题柔光，并新增 `#root:empty` 延迟呼吸冷加载胶囊；
   - 模型广场（`/pricing`）精修斜向玻璃卡片、多分组语义色筛选胶囊、降噪压淡 `0` 计数筛选与无实时数据占位行、防底栏数值重叠；排行榜（`/rankings`）与认证页（`/sign-in` / `/sign-up`）同步适配；侧边栏当前项加 `2.5px` 发光竖条、全站启用 `tabular-nums` 等宽数字与主题色滚动条。
 - **适配 `v1.x` 的静态缓存优化**：`^/(static|assets)/` 强缓存 `7d immutable`，`/custom/bg/` 缓存 30 天，`/custom/*.html` 精准短缓存 `5m` 方便随时更新文案。
 

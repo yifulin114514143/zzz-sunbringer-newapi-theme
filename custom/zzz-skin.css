@@ -1,5 +1,5 @@
 /* ==========================================================================
- * zzz-sunbringer-newapi-theme (v3.1)
+ * zzz-sunbringer-newapi-theme (v3.2)
  * 《绝区零》挽昼（Sunbringer）多壁纸可切换主题（适配 New API v1.x）
  * 基于 Tailwind CSS 4 + shadcn/ui 完整颜色语义令牌覆写，零镜像改动。
  * 设为 html[data-zzz-skin="native"] 时本文件全部主题规则自动停用。
@@ -1059,6 +1059,280 @@ html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) .vchart-tooltip-element {
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
   box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.78) !important;
+}
+
+/* --- 5.10 /keys 表格行内一键切换分组触发态、磨砂下拉菜单与轻提示 --- */
+td[data-zzz-group-switch="1"] {
+  cursor: pointer;
+}
+
+td[data-zzz-group-switch="1"] > * {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 22px 4px 8px;
+  margin-left: -8px;
+  border-radius: 9px;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+td[data-zzz-group-switch="1"]:hover > * {
+  background-color: rgba(var(--zzz-accent-rgb, 8, 145, 178), 0.11);
+}
+
+td[data-zzz-group-switch="1"] > *::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-65%) rotate(45deg);
+  opacity: 0.42;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+td[data-zzz-group-switch="1"]:hover > *::after {
+  opacity: 0.92;
+  transform: translateY(-55%) rotate(45deg);
+}
+
+td[data-zzz-group-switch="1"][data-zzz-switching="1"] > * {
+  opacity: 0.52;
+  pointer-events: none;
+}
+
+#zzz-group-menu {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(16, 36, 48, 0.14);
+  background: rgba(248, 251, 253, 0.96);
+  color: #10202a;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: 0 20px 48px -16px rgba(6, 18, 28, 0.36);
+}
+
+html.dark #zzz-group-menu {
+  border-color: rgba(198, 230, 240, 0.16);
+  background: rgba(12, 22, 31, 0.95);
+  color: #edf6fa;
+  box-shadow: 0 24px 56px -14px rgba(0, 0, 0, 0.84), inset 0 1px 0 rgba(198, 230, 240, 0.12);
+}
+
+#zzz-group-menu[hidden] {
+  display: none;
+}
+
+.zzz-gm-search-wrap {
+  position: relative;
+  padding: 9px 10px 8px;
+  border-bottom: 1px solid rgba(16, 36, 48, 0.08);
+}
+
+html.dark .zzz-gm-search-wrap {
+  border-bottom-color: rgba(198, 230, 240, 0.09);
+}
+
+.zzz-gm-search-ico {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.zzz-gm-search {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px 0 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(16, 36, 48, 0.12);
+  background: rgba(16, 36, 48, 0.04);
+  color: inherit;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+html.dark .zzz-gm-search {
+  border-color: rgba(198, 230, 240, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.zzz-gm-search:focus {
+  border-color: rgba(var(--zzz-accent-rgb, 94, 200, 229), 0.62);
+}
+
+.zzz-gm-list {
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zzz-gm-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.zzz-gm-item:hover {
+  background: rgba(var(--zzz-accent-rgb, 94, 200, 229), 0.11);
+}
+
+.zzz-gm-item[aria-selected="true"] {
+  background: rgba(var(--zzz-accent-rgb, 94, 200, 229), 0.16);
+  border-color: rgba(var(--zzz-accent-rgb, 94, 200, 229), 0.34);
+}
+
+.zzz-gm-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.zzz-gm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.zzz-gm-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.zzz-gm-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zzz-gm-desc {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  opacity: 0.62;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zzz-gm-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.zzz-gm-ratio {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border: 1px solid rgba(16, 36, 48, 0.14);
+  background: rgba(16, 36, 48, 0.06);
+  color: inherit;
+}
+
+html.dark .zzz-gm-ratio {
+  border-color: rgba(198, 230, 240, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.zzz-gm-ratio[data-tone="discount"] {
+  border-color: rgba(56, 189, 248, 0.34);
+  background: rgba(56, 189, 248, 0.14);
+  color: #0284c7;
+}
+
+html.dark .zzz-gm-ratio[data-tone="discount"] {
+  color: #67d6f2;
+}
+
+.zzz-gm-ratio[data-tone="premium"] {
+  border-color: rgba(245, 158, 11, 0.36);
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+html.dark .zzz-gm-ratio[data-tone="premium"] {
+  color: #fbbf24;
+}
+
+.zzz-gm-check {
+  display: inline-flex;
+  color: var(--zzz-accent, #5ec8e5);
+}
+
+.zzz-gm-empty {
+  padding: 18px 10px;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+#zzz-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 10px);
+  z-index: 70;
+  opacity: 0;
+  pointer-events: none;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--zzz-accent-rgb, 94, 200, 229), 0.36);
+  background: rgba(12, 22, 31, 0.90);
+  color: #eef6fa;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.72);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#zzz-toast[data-tone="error"] {
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+#zzz-toast[data-show="1"] {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 /* 非首页公开页顶部标题/副标题增强与壁纸人物高光的分离度 */
