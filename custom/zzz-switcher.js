@@ -1,5 +1,5 @@
 /* ==========================================================================
- * zzz-sunbringer-newapi-theme (v3.2) · 外观切换器、4K 预加载、行内一键切分组与双 iframe 桥接
+ * zzz-sunbringer-newapi-theme (v3.3) · 外观切换器、4K 预加载、0ms 乐观行内切分组与双 iframe 桥接
  * ========================================================================== */
 (function () {
   "use strict";
@@ -628,75 +628,177 @@
     }
   }
 
-  function triggerReactTableRefresh(prevFetchAt) {
+  /* 沿 React Fiber 树只读查找原生 QueryClient 与 ApiKeysContext.triggerRefresh，实现 0ms 乐观更新与零闪屏原位同步 */
+  function findReactHandles(domEl) {
+    var result = { queryClient: null, triggerRefresh: null };
+    if (!domEl) return result;
     try {
-      window.dispatchEvent(new Event("focus"));
-      setTimeout(function () {
-        try { document.dispatchEvent(new Event("visibilitychange")); } catch (e) {}
-      }, 60);
-    } catch (e) {}
-    setTimeout(function () {
-      if (apiState.lastTokenFetchAt <= prevFetchAt && docEl.dataset.zzzRoute === "keys") {
-        window.location.reload();
+      var keys = Object.keys(domEl);
+      var fiber = null;
+      for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf("__reactFiber$") === 0 || keys[i].indexOf("__reactInternalInstance$") === 0) {
+          fiber = domEl[keys[i]];
+          break;
+        }
       }
-    }, 650);
+      var steps = 0;
+      while (fiber && steps < 80) {
+        var props = fiber.memoizedProps;
+        if (props) {
+          var v = props.value;
+          if (v && typeof v === "object") {
+            if (!result.triggerRefresh && typeof v.triggerRefresh === "function") {
+              result.triggerRefresh = v.triggerRefresh;
+            }
+            if (!result.queryClient && typeof v.setQueriesData === "function" && typeof v.invalidateQueries === "function") {
+              result.queryClient = v;
+            }
+          }
+          if (!result.queryClient && props.client && typeof props.client.setQueriesData === "function") {
+            result.queryClient = props.client;
+          }
+        }
+        if (result.queryClient && result.triggerRefresh) break;
+        fiber = fiber.return;
+        steps++;
+      }
+    } catch (e) {}
+    return result;
   }
+
+  function patchKeysQueryCache(queryClient, tokenId, patch) {
+    if (!queryClient || typeof queryClient.setQueriesData !== "function") return false;
+    var patched = false;
+    try {
+      queryClient.setQueriesData({ queryKey: ["keys"] }, function (old) {
+        if (!old || !Array.isArray(old.items)) return old;
+        var changed = false;
+        var nextItems = old.items.map(function (it) {
+          if (!it || it.id !== tokenId) return it;
+          changed = true;
+          return Object.assign({}, it, patch);
+        });
+        if (!changed) return old;
+        patched = true;
+        return Object.assign({}, old, { items: nextItems });
+      });
+    } catch (e) {}
+    return patched;
+  }
+
+  function patchLocalToken(tokenId, patch) {
+    for (var i = 0; i < apiState.tokens.length; i++) {
+      if (apiState.tokens[i] && apiState.tokens[i].id === tokenId) {
+        apiState.tokens[i] = Object.assign({}, apiState.tokens[i], patch);
+        return;
+      }
+    }
+  }
+
+  var switchingTokenIds = {};
 
   function switchTokenGroup(token, td, target) {
     if (!token || !target) return;
-    if (String(token.group || "").trim() === target.id) {
+    var prevGroup = String(token.group || "").trim();
+    if (prevGroup === target.id) {
+      closeGroupMenu();
+      return;
+    }
+    if (switchingTokenIds[token.id]) {
       closeGroupMenu();
       return;
     }
     if (!apiState.authHeader) {
       closeGroupMenu();
-      showToast("会话尚未就绪，请刷新页面后再试", true);
+      showToast("会话尚未就绪，请稍后再试", true);
       return;
     }
-    closeGroupMenu();
-    if (td) td.dataset.zzzSwitching = "1";
 
-    apiFetchJson("/api/token/" + token.id)
-      .then(function (detailRes) {
-        var src = (detailRes.status === 200 && detailRes.data && detailRes.data.success && detailRes.data.data)
-          ? detailRes.data.data
-          : token;
-        var payload = {
-          id: src.id,
-          name: src.name || "",
-          remain_quota: Number(src.remain_quota || 0),
-          expired_time: typeof src.expired_time === "number" ? src.expired_time : -1,
-          unlimited_quota: !!src.unlimited_quota,
-          model_limits_enabled: !!src.model_limits_enabled,
-          model_limits: String(src.model_limits || ""),
-          allow_ips: String(src.allow_ips || ""),
-          allow_user_quota_query: !!src.allow_user_quota_query,
-          group: target.id,
-          auto_groups: [],
-          cross_group_retry: false,
-        };
-        return apiFetchJson("/api/token/", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      })
+    closeGroupMenu();
+    switchingTokenIds[token.id] = true;
+
+    var handles = findReactHandles(td || document.querySelector("main table"));
+    var nextPatch = { group: target.id, auto_groups: [], cross_group_retry: false };
+    var prevPatch = {
+      group: token.group || "",
+      auto_groups: token.auto_groups || [],
+      cross_group_retry: !!token.cross_group_retry,
+    };
+
+    // 0ms 乐观更新 React Query 缓存与本地状态：零等待、零白屏闪屏
+    var optimisticallyPatched = patchKeysQueryCache(handles.queryClient, token.id, nextPatch);
+    patchLocalToken(token.id, nextPatch);
+    if (!optimisticallyPatched && td) td.dataset.zzzSwitching = "1";
+
+    var payload = {
+      id: token.id,
+      name: token.name || "",
+      remain_quota: Number(token.remain_quota || 0),
+      expired_time: typeof token.expired_time === "number" ? token.expired_time : -1,
+      unlimited_quota: !!token.unlimited_quota,
+      model_limits_enabled: !!token.model_limits_enabled,
+      model_limits: String(token.model_limits || ""),
+      allow_ips: String(token.allow_ips || ""),
+      allow_user_quota_query: !!token.allow_user_quota_query,
+      group: target.id,
+      auto_groups: [],
+      cross_group_retry: false,
+    };
+
+    apiFetchJson("/api/token/", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
       .then(function (res) {
+        delete switchingTokenIds[token.id];
         if (td) delete td.dataset.zzzSwitching;
         if (res.status === 200 && res.data && res.data.success) {
-          var prevAt = apiState.lastTokenFetchAt;
-          showToast("已将「" + (token.name || ("#" + token.id)) + "」切换至 " + target.id + "（" + formatRatio(target.ratio) + "）", false);
-          triggerReactTableRefresh(prevAt);
-        } else if (res.status === 401) {
-          showToast("登录凭据已更新，请刷新页面后重试", true);
+          showToast("已切换至 " + target.id + "（" + formatRatio(target.ratio) + "）", false);
+          // 后台静默无感对账（绝不整页 reload 闪屏）
+          if (handles.queryClient) {
+            handles.queryClient.invalidateQueries({ queryKey: ["keys"] });
+          } else if (handles.triggerRefresh) {
+            handles.triggerRefresh();
+          }
         } else {
-          showToast("切换分组失败：" + ((res.data && res.data.message) || "请稍后再试"), true);
+          // 失败自动回滚乐观状态
+          patchKeysQueryCache(handles.queryClient, token.id, prevPatch);
+          patchLocalToken(token.id, prevPatch);
+          if (res.status === 401) {
+            showToast("登录凭据已刷新，请再试一次", true);
+          } else {
+            showToast("切换分组失败：" + ((res.data && res.data.message) || "请稍后再试"), true);
+          }
         }
       })
       .catch(function () {
+        delete switchingTokenIds[token.id];
         if (td) delete td.dataset.zzzSwitching;
-        showToast("网络异常，切换分组失败", true);
+        patchKeysQueryCache(handles.queryClient, token.id, prevPatch);
+        patchLocalToken(token.id, prevPatch);
+        showToast("网络异常，已恢复原分组", true);
       });
+  }
+
+  function showGroupMenuNow(td, tr, table) {
+    var token = resolveTokenForRow(tr, table);
+    if (!token) {
+      showToast("暂未读取到密钥信息，请点右侧编辑按钮切换", true);
+      return;
+    }
+    if (!apiState.groups || !Object.keys(apiState.groups).length) {
+      showToast("暂未获取到可用分组列表", true);
+      return;
+    }
+    var menu = ensureGroupMenu();
+    activeGroupCtx = { token: token, td: td };
+    var input = menu.querySelector(".zzz-gm-search");
+    if (input) input.value = "";
+    renderGroupMenuList("");
+    menu.hidden = false;
+    positionGroupMenu(td);
+    if (input) setTimeout(function () { try { input.focus(); } catch (e) {} }, 10);
   }
 
   function openGroupMenuForCell(td) {
@@ -705,24 +807,13 @@
     var table = td.closest("table");
     if (!tr || !table) return;
 
+    // 缓存已就绪时 0ms 同步秒开菜单，不再等异步微任务
+    if (apiState.groups && apiState.tokens && apiState.tokens.length) {
+      showGroupMenuNow(td, tr, table);
+      return;
+    }
     ensureGroupsAndTokens().then(function () {
-      var token = resolveTokenForRow(tr, table);
-      if (!token) {
-        showToast("暂未读取到密钥信息，请刷新页面或点右侧编辑按钮切换", true);
-        return;
-      }
-      if (!apiState.groups || !Object.keys(apiState.groups).length) {
-        showToast("暂未获取到可用分组列表", true);
-        return;
-      }
-      var menu = ensureGroupMenu();
-      activeGroupCtx = { token: token, td: td };
-      var input = menu.querySelector(".zzz-gm-search");
-      if (input) input.value = "";
-      renderGroupMenuList("");
-      menu.hidden = false;
-      positionGroupMenu(td);
-      if (input) setTimeout(function () { try { input.focus(); } catch (e) {} }, 10);
+      showGroupMenuNow(td, tr, table);
     });
   }
 
