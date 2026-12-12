@@ -388,6 +388,57 @@ html[data-zzz-skin]:not([data-zzz-skin="native"]) #root {
   transition: opacity 0.28s ease, transform 0.28s ease;
 }
 
+/* 弱网/无痕冷启主包下载期间（#root 尚未挂载）：延迟 0.35s 轻柔浮现加载胶囊，React 一挂载瞬间消失 */
+@keyframes zzzBootFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 6px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes zzzBootPulse {
+  0%, 100% {
+    border-color: rgba(var(--zzz-accent-rgb), 0.28);
+    box-shadow: 0 14px 36px -14px rgba(2, 7, 12, 0.55), 0 0 0 0 rgba(var(--zzz-accent-rgb), 0.14);
+  }
+  50% {
+    border-color: rgba(var(--zzz-accent-rgb), 0.62);
+    box-shadow: 0 14px 36px -14px rgba(2, 7, 12, 0.65), 0 0 18px -4px rgba(var(--zzz-accent-rgb), 0.36);
+  }
+}
+
+html[data-zzz-skin]:not([data-zzz-skin="native"]) #root:empty::after {
+  content: "正在载入 Sunbringer API …";
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--zzz-accent-rgb), 0.32);
+  background: rgba(var(--zzz-light-surface-rgb), 0.82);
+  color: #10202a;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  animation: zzzBootFadeIn 0.28s ease 0.35s both, zzzBootPulse 2s ease-in-out 0.65s infinite;
+}
+
+html.dark[data-zzz-skin]:not([data-zzz-skin="native"]) #root:empty::after {
+  background: rgba(var(--zzz-surface-deep-rgb), 0.78);
+  color: #e8f4f9;
+}
+
 /* 纯享壁纸模式：一键隐匿前景 UI 与遮罩，全屏欣赏 4K 挽昼壁纸 */
 html[data-zzz-skin]:not([data-zzz-skin="native"])[data-zzz-pure="1"] body::after {
   opacity: 0.08;
@@ -1387,6 +1438,7 @@ html.dark .zzz-seg {
   html[data-zzz-skin]:not([data-zzz-skin="native"]) body::before,
   html[data-zzz-skin]:not([data-zzz-skin="native"]) body::after,
   html[data-zzz-skin]:not([data-zzz-skin="native"]) #root,
+  html[data-zzz-skin]:not([data-zzz-skin="native"]) #root:empty::after,
   html[data-zzz-skin]:not([data-zzz-skin="native"]) [data-slot="card"],
   #zzz-skin-root,
   #zzz-skin-toggle,
