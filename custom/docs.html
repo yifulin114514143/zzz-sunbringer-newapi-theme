@@ -28,7 +28,7 @@
       el.style.colorScheme = mode;
     })();
   </script>
-  <link rel="stylesheet" href="/custom/zzz-skin.css?v=20261212k">
+  <link rel="stylesheet" href="/custom/zzz-skin.css?v=20261213a">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -702,8 +702,8 @@ for chunk in stream:
             </tr>
             <tr>
               <td><span class="pill">按分组隔离密钥</span></td>
-              <td><code>lite (0.5x)</code> · <code>hunyuan (0.6x)</code> · <code>glm / minimax (0.65x)</code> · <code>kimi (0.7x)</code> · <code>deepseek (0.9x)</code> · <code>default (1x)</code> · <code>routing (1.1x)</code></td>
-              <td>在「API 密钥」列表直接点击分组即可为同一把 <code>sk-</code> 实时切换分组（无需更换密钥），单选专区分组立享阶梯倍率优惠且客户端模型列表更纯净</td>
+              <td><code>auto（智能匹配·不含 Kimi）</code> · <code>hunyuan (0.6x)</code> · <code>deepseek (0.9x)</code> · <code>lite (1x)</code> · <code>routing (1.1x)</code> · <code>glm / minimax (2.6x)</code> · <code>kimi (3x 独立专区)</code></td>
+              <td>新建密钥默认 <code>auto</code> 按模型所属专区自动计费并屏蔽高消耗 Kimi 防误烧；如需调用 Kimi 或切换专区，在「API 密钥」列表点击分组列即可为同一把 <code>sk-</code> 实时切组（无需更换密钥）</td>
             </tr>
           </tbody>
         </table>
@@ -741,7 +741,7 @@ for chunk in stream:
     </main>
   </div>
 
-  <script defer src="/custom/zzz-switcher.js?v=20261212k"></script>
+  <script defer src="/custom/zzz-switcher.js?v=20261213a"></script>
   <script>
     (function () {
       "use strict";

@@ -1023,6 +1023,7 @@ html.dark[data-zzz-skin]:not([data-zzz-skin="native"]):is([data-zzz-route="keys"
 [data-zzz-group] {
   --zzz-grp-rgb: var(--zzz-accent-rgb, 94, 200, 229);
 }
+[data-zzz-group="auto"]     { --zzz-grp-rgb: 56, 189, 248; }
 [data-zzz-group="default"]  { --zzz-grp-rgb: 56, 189, 248; }
 [data-zzz-group="deepseek"] { --zzz-grp-rgb: 96, 165, 250; }
 [data-zzz-group="glm"]      { --zzz-grp-rgb: 167, 139, 250; }
@@ -1281,6 +1282,16 @@ html.dark .zzz-gm-search {
 html.dark .zzz-gm-ratio {
   border-color: rgba(198, 230, 240, 0.16);
   background: rgba(255, 255, 255, 0.07);
+}
+
+.zzz-gm-ratio[data-tone="auto"] {
+  border-color: rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.16);
+  color: #0369a1;
+}
+
+html.dark .zzz-gm-ratio[data-tone="auto"] {
+  color: #7dd3fc;
 }
 
 .zzz-gm-ratio[data-tone="discount"] {

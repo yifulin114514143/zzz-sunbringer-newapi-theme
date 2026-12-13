@@ -226,7 +226,7 @@
   }
 
   var AUTH_RE = /^\/(sign-in|sign-up|register|forgot-password|reset|user\/reset|otp|setup)(\/|$)/;
-  var GROUP_IDS = ["default", "deepseek", "glm", "kimi", "minimax", "hunyuan", "lite", "routing", "vip"];
+  var GROUP_IDS = ["auto", "default", "deepseek", "glm", "kimi", "minimax", "hunyuan", "lite", "routing", "vip"];
   var GROUP_RE = new RegExp("(?:^|[\\s(\\[/·|])(" + GROUP_IDS.join("|") + ")(?:$|[\\s)\\]/·|:])", "i");
 
   function detectRoute(path) {
@@ -355,6 +355,7 @@
 
   /* /keys 表格行内一键切分组（零修改 React 单元格 DOM，弹窗独立挂在 body） */
   var GROUP_COLORS = {
+    auto: "#38bdf8",
     lite: "#34d399",
     hunyuan: "#3b82f6",
     glm: "#a78bfa",
@@ -518,14 +519,23 @@
     var kw = String(keyword || "").trim().toLowerCase();
     var currentGroup = String(activeGroupCtx.token.group || "").trim();
 
-    var entries = Object.keys(groupsMap).map(function (key) {
-      var info = groupsMap[key] || {};
-      var ratio = typeof info.ratio === "number" ? info.ratio : parseFloat(info.ratio);
-      if (!isFinite(ratio)) ratio = 1;
-      return { id: key, desc: String(info.desc || ""), ratio: ratio };
-    });
+    var entries = Object.keys(groupsMap)
+      .filter(function (key) {
+        var info = groupsMap[key] || {};
+        // 隐藏已关闭默认分组仅因用户组身份带出的孤儿项
+        if (key === "default" && String(info.desc || "").trim() === "User group") return false;
+        return true;
+      })
+      .map(function (key) {
+        var info = groupsMap[key] || {};
+        var isAuto = key === "auto" || String(info.ratio || "").toLowerCase() === "auto";
+        var ratio = isAuto ? -1 : (typeof info.ratio === "number" ? info.ratio : parseFloat(info.ratio));
+        if (!isAuto && !isFinite(ratio)) ratio = 1;
+        return { id: key, desc: String(info.desc || ""), ratio: ratio, isAuto: isAuto };
+      });
 
     entries.sort(function (a, b) {
+      if (a.isAuto !== b.isAuto) return a.isAuto ? -1 : 1;
       if (a.ratio !== b.ratio) return a.ratio - b.ratio;
       if (a.id === "default") return -1;
       if (b.id === "default") return 1;
@@ -555,7 +565,7 @@
       var isCurrent = it.id === currentGroup;
       btn.setAttribute("aria-selected", isCurrent ? "true" : "false");
 
-      var tone = it.ratio < 1 ? "discount" : it.ratio > 1 ? "premium" : "base";
+      var tone = it.isAuto ? "auto" : (it.ratio < 1 ? "discount" : it.ratio > 1 ? "premium" : "base");
       var dotColor = GROUP_COLORS[it.id] || "var(--zzz-accent, #5ec8e5)";
 
       var left = document.createElement("span");
@@ -587,7 +597,7 @@
       var ratioEl = document.createElement("span");
       ratioEl.className = "zzz-gm-ratio";
       ratioEl.dataset.tone = tone;
-      ratioEl.textContent = formatRatio(it.ratio) + " 倍率";
+      ratioEl.textContent = it.isAuto ? "智能匹配" : (formatRatio(it.ratio) + " 倍率");
       right.appendChild(ratioEl);
 
       if (isCurrent) {
@@ -718,7 +728,8 @@
     switchingTokenIds[token.id] = true;
 
     var handles = findReactHandles(td || document.querySelector("main table"));
-    var nextPatch = { group: target.id, auto_groups: [], cross_group_retry: false };
+    var isTargetAuto = target.id === "auto" || !!target.isAuto;
+    var nextPatch = { group: target.id, auto_groups: [], cross_group_retry: isTargetAuto };
     var prevPatch = {
       group: token.group || "",
       auto_groups: token.auto_groups || [],
@@ -742,7 +753,7 @@
       allow_user_quota_query: !!token.allow_user_quota_query,
       group: target.id,
       auto_groups: [],
-      cross_group_retry: false,
+      cross_group_retry: isTargetAuto,
     };
 
     apiFetchJson("/api/token/", {
@@ -754,7 +765,12 @@
         delete switchingTokenIds[token.id];
         if (td) delete td.dataset.zzzSwitching;
         if (res.status === 200 && res.data && res.data.success) {
-          showToast("已切换至 " + target.id + "（" + formatRatio(target.ratio) + "）", false);
+          showToast(
+            isTargetAuto
+              ? "已切换至 auto（按模型专区分组计费，不含 Kimi）"
+              : "已切换至 " + target.id + "（" + formatRatio(target.ratio) + "）",
+            false
+          );
           // 后台静默无感对账（绝不整页 reload 闪屏）
           if (handles.queryClient) {
             handles.queryClient.invalidateQueries({ queryKey: ["keys"] });
