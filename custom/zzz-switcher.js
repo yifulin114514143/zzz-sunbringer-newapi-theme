@@ -226,7 +226,7 @@
   }
 
   var AUTH_RE = /^\/(sign-in|sign-up|register|forgot-password|reset|user\/reset|otp|setup)(\/|$)/;
-  var GROUP_IDS = ["auto", "default", "deepseek", "glm", "kimi", "minimax", "hunyuan", "lite", "routing", "vip"];
+  var GROUP_IDS = ["auto", "default", "deepseek", "glm", "kimi", "minimax", "hunyuan", "lite", "routing", "npu", "vip"];
   var GROUP_RE = new RegExp("(?:^|[\\s(\\[/·|])(" + GROUP_IDS.join("|") + ")(?:$|[\\s)\\]/·|:])", "i");
 
   function detectRoute(path) {
@@ -364,6 +364,7 @@
     deepseek: "#60a5fa",
     default: "#38bdf8",
     routing: "#fbbf24",
+    npu: "#f43f5e",
     vip: "#f59e0b",
   };
 

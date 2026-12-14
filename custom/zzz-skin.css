@@ -1030,6 +1030,7 @@ html.dark[data-zzz-skin]:not([data-zzz-skin="native"]):is([data-zzz-route="keys"
 [data-zzz-group="kimi"]     { --zzz-grp-rgb: 45, 212, 191; }
 [data-zzz-group="minimax"]  { --zzz-grp-rgb: 244, 114, 182; }
 [data-zzz-group="hunyuan"]  { --zzz-grp-rgb: 59, 130, 246; }
+[data-zzz-group="npu"]      { --zzz-grp-rgb: 244, 63, 94; }
 [data-zzz-group="lite"]     { --zzz-grp-rgb: 52, 211, 153; }
 [data-zzz-group="routing"]  { --zzz-grp-rgb: 251, 191, 36; }
 [data-zzz-group="vip"]      { --zzz-grp-rgb: 245, 158, 11; }
